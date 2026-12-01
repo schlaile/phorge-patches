@@ -38,8 +38,13 @@ time:
 - later tied travel time to locations (`T11816`)
 
 Related: `T12004` ("Scenario: Locations Application"), `T8022` (meeting
-autoscheduler). The upstream Phorge tracker still needs a manual check for an
-existing task; it refuses automated fetches.
+autoscheduler).
+
+The Phorge tracker (checked 2026-12-01: global search for locations, rooms,
+double booking, and the task list of the Calendar project) has no task about
+event locations. `T16803` ("Promote Calendar application to non-Prototype")
+sees no serious blockers for leaving prototype status; a location feature
+fits that direction and could be linked there.
 
 ## Decisions
 
