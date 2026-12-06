@@ -567,3 +567,18 @@ Verification:
 
 - `bin/repository rebuild-identities --all-repositories` on our migrated
   install (57,000 commits) completes instead of aborting in `rLIBPH`
+
+### `026-add-config-versions-conduit-method.patch`
+
+Adds the Conduit method `config.versions`: the library versions of the
+Config console (commit, date, upstream branchpoint per loaded library,
+extensions included) plus the PHP version. Guarded by a new Config
+capability "Can Query Library Versions" (administrators by default), so a
+bot (here: the White Queen, to check that a fix is deployed) can be allowed
+without admin rights. The lookup moved unchanged into
+`PhabricatorConfigLibraryVersions`; the console uses it as before.
+
+Upstream candidate: yes (no local assumptions).
+
+Verification (vorschau testenv): refused without the capability, full
+list with it; console unchanged.

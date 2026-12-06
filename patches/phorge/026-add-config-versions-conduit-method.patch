@@ -1,0 +1,690 @@
+From 27c6c762ab489440553aced493d174d1df25b304 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sun, 6 Dec 2026 18:11:25 +0100
+Subject: [PATCH] Config: add "config.versions" Conduit method for library
+ versions
+
+The Config console shows which commit each loaded library (Phorge,
+Arcanist, extensions) runs, but only as a page for administrators.
+Monitoring and deployment checks need the same over Conduit.
+
+Move the version lookup out of the console controller into
+PhabricatorConfigLibraryVersions, unchanged, and add "config.versions",
+which returns it (commit, commit date, upstream branchpoint) plus the
+PHP version. It needs the new Config capability "Can Query Library
+Versions", administrators by default, so a bot can be allowed without
+making it an administrator.
+
+Test Plan: Config console still lists the versions; "config.versions"
+returns them for an allowed user and is refused otherwise.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/__phutil_library_map__.php                |   6 +
+ .../PhabricatorConfigApplication.php          |  11 +
+ .../PhabricatorConfigVersionsCapability.php   |  16 ++
+ .../ConfigVersionsConduitAPIMethod.php        |  67 +++++
+ .../PhabricatorConfigConsoleController.php    | 225 +----------------
+ .../util/PhabricatorConfigLibraryVersions.php | 233 ++++++++++++++++++
+ 6 files changed, 334 insertions(+), 224 deletions(-)
+ create mode 100644 src/applications/config/capability/PhabricatorConfigVersionsCapability.php
+ create mode 100644 src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php
+ create mode 100644 src/applications/config/util/PhabricatorConfigLibraryVersions.php
+
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index 56cd9bf28b..453e6a9e3e 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -376,6 +376,7 @@ phutil_register_library_map(array(
+     'ConduitUserListParameterType' => 'applications/conduit/parametertype/ConduitUserListParameterType.php',
+     'ConduitUserParameterType' => 'applications/conduit/parametertype/ConduitUserParameterType.php',
+     'ConduitWildParameterType' => 'applications/conduit/parametertype/ConduitWildParameterType.php',
++    'ConfigVersionsConduitAPIMethod' => 'applications/config/conduit/ConfigVersionsConduitAPIMethod.php',
+     'ConpherenceColumnViewController' => 'applications/conpherence/controller/ConpherenceColumnViewController.php',
+     'ConpherenceConduitAPIMethod' => 'applications/conpherence/conduit/ConpherenceConduitAPIMethod.php',
+     'ConpherenceConstants' => 'applications/conpherence/constants/ConpherenceConstants.php',
+@@ -2878,6 +2879,7 @@ phutil_register_library_map(array(
+     'PhabricatorConfigJSON' => 'applications/config/json/PhabricatorConfigJSON.php',
+     'PhabricatorConfigJSONOptionType' => 'applications/config/custom/PhabricatorConfigJSONOptionType.php',
+     'PhabricatorConfigKeySchema' => 'applications/config/schema/PhabricatorConfigKeySchema.php',
++    'PhabricatorConfigLibraryVersions' => 'applications/config/util/PhabricatorConfigLibraryVersions.php',
+     'PhabricatorConfigLocalSource' => 'infrastructure/env/PhabricatorConfigLocalSource.php',
+     'PhabricatorConfigManagementDeleteWorkflow' => 'applications/config/management/PhabricatorConfigManagementDeleteWorkflow.php',
+     'PhabricatorConfigManagementDoneWorkflow' => 'applications/config/management/PhabricatorConfigManagementDoneWorkflow.php',
+@@ -2916,6 +2918,7 @@ phutil_register_library_map(array(
+     'PhabricatorConfigTransactionQuery' => 'applications/config/query/PhabricatorConfigTransactionQuery.php',
+     'PhabricatorConfigType' => 'applications/config/type/PhabricatorConfigType.php',
+     'PhabricatorConfigValidationException' => 'applications/config/exception/PhabricatorConfigValidationException.php',
++    'PhabricatorConfigVersionsCapability' => 'applications/config/capability/PhabricatorConfigVersionsCapability.php',
+     'PhabricatorConpherenceApplication' => 'applications/conpherence/application/PhabricatorConpherenceApplication.php',
+     'PhabricatorConpherenceColumnMinimizeSetting' => 'applications/settings/setting/PhabricatorConpherenceColumnMinimizeSetting.php',
+     'PhabricatorConpherenceColumnVisibleSetting' => 'applications/settings/setting/PhabricatorConpherenceColumnVisibleSetting.php',
+@@ -6290,6 +6293,7 @@ phutil_register_library_map(array(
+     'ConduitUserListParameterType' => 'ConduitListParameterType',
+     'ConduitUserParameterType' => 'ConduitParameterType',
+     'ConduitWildParameterType' => 'ConduitParameterType',
++    'ConfigVersionsConduitAPIMethod' => 'ConduitAPIMethod',
+     'ConpherenceColumnViewController' => 'ConpherenceController',
+     'ConpherenceConduitAPIMethod' => 'ConduitAPIMethod',
+     'ConpherenceConstants' => 'Phobject',
+@@ -9167,6 +9171,7 @@ phutil_register_library_map(array(
+     'PhabricatorConfigJSON' => 'Phobject',
+     'PhabricatorConfigJSONOptionType' => 'PhabricatorConfigOptionType',
+     'PhabricatorConfigKeySchema' => 'PhabricatorConfigStorageSchema',
++    'PhabricatorConfigLibraryVersions' => 'Phobject',
+     'PhabricatorConfigLocalSource' => 'PhabricatorConfigProxySource',
+     'PhabricatorConfigManagementDeleteWorkflow' => 'PhabricatorConfigManagementWorkflow',
+     'PhabricatorConfigManagementDoneWorkflow' => 'PhabricatorConfigManagementWorkflow',
+@@ -9205,6 +9210,7 @@ phutil_register_library_map(array(
+     'PhabricatorConfigTransactionQuery' => 'PhabricatorApplicationTransactionQuery',
+     'PhabricatorConfigType' => 'Phobject',
+     'PhabricatorConfigValidationException' => 'Exception',
++    'PhabricatorConfigVersionsCapability' => 'PhabricatorPolicyCapability',
+     'PhabricatorConpherenceApplication' => 'PhabricatorApplication',
+     'PhabricatorConpherenceColumnMinimizeSetting' => 'PhabricatorInternalSetting',
+     'PhabricatorConpherenceColumnVisibleSetting' => 'PhabricatorInternalSetting',
+diff --git a/src/applications/config/application/PhabricatorConfigApplication.php b/src/applications/config/application/PhabricatorConfigApplication.php
+index 22731ac822..373b93a32e 100644
+--- a/src/applications/config/application/PhabricatorConfigApplication.php
++++ b/src/applications/config/application/PhabricatorConfigApplication.php
+@@ -76,4 +76,15 @@ final class PhabricatorConfigApplication extends PhabricatorApplication {
+     );
+   }
+ 
++  protected function getCustomCapabilities() {
++    return array(
++      PhabricatorConfigVersionsCapability::CAPABILITY => array(
++        'default' => PhabricatorPolicies::POLICY_ADMIN,
++        'caption' => pht(
++          'Who may query the library versions over Conduit '.
++          '("config.versions").'),
++      ),
++    );
++  }
++
+ }
+diff --git a/src/applications/config/capability/PhabricatorConfigVersionsCapability.php b/src/applications/config/capability/PhabricatorConfigVersionsCapability.php
+new file mode 100644
+index 0000000000..4e00e6e1c9
+--- /dev/null
++++ b/src/applications/config/capability/PhabricatorConfigVersionsCapability.php
+@@ -0,0 +1,16 @@
++<?php
++
++final class PhabricatorConfigVersionsCapability
++  extends PhabricatorPolicyCapability {
++
++  const CAPABILITY = 'config.versions';
++
++  public function getCapabilityName() {
++    return pht('Can Query Library Versions');
++  }
++
++  public function describeCapabilityRejection() {
++    return pht('You do not have permission to query library versions.');
++  }
++
++}
+diff --git a/src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php b/src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php
+new file mode 100644
+index 0000000000..124bda9bcb
+--- /dev/null
++++ b/src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php
+@@ -0,0 +1,67 @@
++<?php
++
++final class ConfigVersionsConduitAPIMethod extends ConduitAPIMethod {
++
++  public function getAPIMethodName() {
++    return 'config.versions';
++  }
++
++  public function getMethodDescription() {
++    return pht(
++      'Versions of the libraries this server runs (as in the Config '.
++      'console): for monitoring and for checking that a change is '.
++      'deployed.');
++  }
++
++  public function getMethodDocumentation() {
++    return pht(
++      'Needs the "%s" capability of the Config application (administrators '.
++      'by default). Each library has its commit ("version"), the commit '.
++      'date as epoch, and, if it branched from a known upstream, that '.
++      'remote and the branchpoint; unknown values are null.',
++      pht('Can Query Library Versions'));
++  }
++
++  public function getApplication() {
++    return PhabricatorApplication::getByClass(
++      PhabricatorConfigApplication::class);
++  }
++
++  public function isReadOnlyAPI() {
++    return true;
++  }
++
++  protected function defineParamTypes() {
++    return array();
++  }
++
++  protected function defineReturnType() {
++    return 'map<string, wild>';
++  }
++
++  protected function execute(ConduitAPIRequest $request) {
++    $viewer = $request->getUser();
++    PhabricatorPolicyFilter::requireCapability(
++      $viewer,
++      $this->getApplication(),
++      PhabricatorConfigVersionsCapability::CAPABILITY);
++
++    $libraries = array();
++    $versions = PhabricatorConfigLibraryVersions::loadVersions();
++    foreach ($versions as $name => $info) {
++      $libraries[] = array(
++        'name' => $name,
++        'version' => $info['hash'],
++        'epoch' => $info['epoch'] ? (int)$info['epoch'] : null,
++        'upstream' => $info['upstream'],
++        'branchpoint' => $info['branchpoint'],
++      );
++    }
++
++    return array(
++      'libraries' => $libraries,
++      'php' => phpversion(),
++    );
++  }
++
++}
+diff --git a/src/applications/config/controller/PhabricatorConfigConsoleController.php b/src/applications/config/controller/PhabricatorConfigConsoleController.php
+index 616d49c51d..fca13266b7 100644
+--- a/src/applications/config/controller/PhabricatorConfigConsoleController.php
++++ b/src/applications/config/controller/PhabricatorConfigConsoleController.php
+@@ -80,7 +80,7 @@ final class PhabricatorConfigConsoleController
+   public function newLibraryVersionTable() {
+     $viewer = $this->getViewer();
+ 
+-    $versions = $this->loadVersions($viewer);
++    $versions = PhabricatorConfigLibraryVersions::loadVersions();
+ 
+     $rows = array();
+     foreach ($versions as $name => $info) {
+@@ -136,189 +136,6 @@ final class PhabricatorConfigConsoleController
+       ->appendChild($table_view);
+   }
+ 
+-  private function loadVersions(PhabricatorUser $viewer) {
+-    $specs = array(
+-      'phorge',
+-      'arcanist',
+-    );
+-
+-    $all_libraries = PhutilBootloader::getInstance()->getAllLibraries();
+-    // This puts the core libraries at the top:
+-    $other_libraries = array_diff($all_libraries, $specs);
+-    $specs = array_merge($specs, $other_libraries);
+-
+-    $log_futures = array();
+-    $remote_futures = array();
+-
+-    foreach ($specs as $lib) {
+-      $root = dirname(phutil_get_library_root($lib));
+-
+-      if (Filesystem::isPharPath($root)) {
+-        continue;
+-      }
+-
+-      $log_command = csprintf(
+-        'git log --format=%s -n 1 --',
+-        '%H %ct');
+-
+-      $remote_command = csprintf(
+-        'git remote -v');
+-
+-      $log_futures[$lib] = id(new ExecFuture('%C', $log_command))
+-        ->setCWD($root);
+-
+-      $remote_futures[$lib] = id(new ExecFuture('%C', $remote_command))
+-        ->setCWD($root);
+-    }
+-
+-    $all_futures = array_merge($log_futures, $remote_futures);
+-
+-    id(new FutureIterator($all_futures))
+-      ->resolveAll();
+-
+-    // A repository may have a bunch of remotes, but we're only going to look
+-    // for remotes we host to try to figure out where this repository branched.
+-    $upstream_pattern =
+-      '('.
+-      implode('|', array(
+-        'we\.phorge\.it/',
+-        'github\.com/phorgeit/',
+-        'github\.com/phacility/',
+-        'secure\.phabricator\.com/',
+-      )).
+-      ')';
+-
+-    $upstream_futures = array();
+-    $lib_upstreams = array();
+-    foreach ($specs as $lib) {
+-      if (!array_key_exists($lib, $remote_futures)) {
+-        continue;
+-      }
+-      $remote_future = $remote_futures[$lib];
+-
+-      try {
+-        list($stdout, $err) = $remote_future->resolvex();
+-      } catch (CommandException $e) {
+-        $this->logGitErrorWithPotentialTips($e, $lib);
+-        continue;
+-      }
+-
+-      // These look like this, with a tab separating the first two fields:
+-      // remote-name     http://remote.uri/ (push)
+-
+-      $upstreams = array();
+-
+-      $remotes = phutil_split_lines($stdout, false);
+-      foreach ($remotes as $remote) {
+-        $remote_pattern = '/^([^\t]+)\t([^ ]+) \(([^)]+)\)\z/';
+-        $matches = null;
+-        if (!preg_match($remote_pattern, $remote, $matches)) {
+-          continue;
+-        }
+-
+-        // Remote URIs are either "push" or "fetch": we only care about "fetch"
+-        // URIs.
+-        $type = $matches[3];
+-        if ($type != 'fetch') {
+-          continue;
+-        }
+-
+-        $uri = $matches[2];
+-        $is_upstream = preg_match($upstream_pattern, $uri);
+-        if (!$is_upstream) {
+-          continue;
+-        }
+-
+-        $name = $matches[1];
+-        $upstreams[$name] = $name;
+-      }
+-
+-      // If we have several suitable upstreams, try to pick the one named
+-      // "origin", if it exists. Otherwise, just pick the first one.
+-      if (isset($upstreams['origin'])) {
+-        $upstream = $upstreams['origin'];
+-      } else if ($upstreams) {
+-        $upstream = head($upstreams);
+-      } else {
+-        $upstream = null;
+-      }
+-
+-      if (!$upstream) {
+-        continue;
+-      }
+-
+-      $lib_upstreams[$lib] = $upstream;
+-
+-      $merge_base_command = csprintf(
+-        'git merge-base HEAD %s/master --',
+-        $upstream);
+-
+-      $root = dirname(phutil_get_library_root($lib));
+-
+-      $upstream_futures[$lib] = id(new ExecFuture('%C', $merge_base_command))
+-        ->setCWD($root);
+-    }
+-
+-    if ($upstream_futures) {
+-      id(new FutureIterator($upstream_futures))
+-        ->resolveAll();
+-    }
+-
+-    $results = array();
+-    foreach ($log_futures as $lib => $future) {
+-      try {
+-        list($stdout, $err) = $future->resolvex();
+-        list($hash, $epoch) = explode(' ', $stdout);
+-      } catch (CommandException $e) {
+-        $hash = null;
+-        $epoch = null;
+-        $this->logGitErrorWithPotentialTips($e, $lib);
+-     }
+-
+-      $result = array(
+-        'hash' => $hash,
+-        'epoch' => $epoch,
+-        'upstream' => null,
+-        'branchpoint' => null,
+-      );
+-
+-      $upstream_future = idx($upstream_futures, $lib);
+-      if ($upstream_future) {
+-        try {
+-          list($stdout, $err) = $upstream_future->resolvex();
+-        } catch (CommandException $e) {
+-          $this->logGitErrorWithPotentialTips($e, $lib);
+-          $err = true;
+-        }
+-        if (!$err) {
+-          $branchpoint = trim($stdout);
+-          if (strlen($branchpoint)) {
+-            // We only list a branchpoint if it differs from HEAD.
+-            if ($branchpoint != $hash) {
+-              $result['upstream'] = $lib_upstreams[$lib];
+-              $result['branchpoint'] = trim($stdout);
+-            }
+-          }
+-        }
+-      }
+-
+-      $results[$lib] = $result;
+-    }
+-
+-    foreach ($specs as $lib) {
+-      if (!array_key_exists($lib, $results)) {
+-        $results[$lib] = array(
+-          'hash' => null,
+-          'epoch' => null,
+-          'upstream' => null,
+-          'branchpoint' => null,
+-        );
+-      }
+-    }
+-
+-    return $results;
+-  }
+-
+   private function newBinaryVersionTable() {
+     $rows = array();
+ 
+@@ -365,44 +182,4 @@ final class PhabricatorConfigConsoleController
+       ->appendChild($table_view);
+   }
+ 
+-  /**
+-   * Help in better troubleshooting git errors.
+-   * @param CommandException $e   Exception
+-   * @param string           $lib Library name involved
+-   */
+-  private function logGitErrorWithPotentialTips($e, $lib) {
+-
+-    // First, detect this specific error message related to [safe] stuff.
+-    $expected_error_msg_part = 'detected dubious ownership in repository';
+-    $stderr = $e->getStderr();
+-    if (strpos($stderr, $expected_error_msg_part) !== false) {
+-
+-      // Found! Let's show a nice resolution tip.
+-
+-      // Complete path of the problematic repository.
+-      $lib_root = dirname(phutil_get_library_root($lib));
+-
+-      phlog(pht(
+-        "Cannot identify the version of the %s repository because ".
+-        "the webserver does not trust it (more info on Task %s).\n".
+-        "Try this system resolution:\n".
+-        "sudo git config --system --add safe.directory %s",
+-        $lib,
+-        'https://we.phorge.it/T15282',
+-        $lib_root));
+-      return;
+-    }
+-
+-    // Second, detect if .git does not exist
+-    // https://we.phorge.it/T16023
+-    $expected_error_msg_part = 'fatal: not a git repository '.
+-      '(or any of the parent directories): .git';
+-    if (strpos($stderr, $expected_error_msg_part) !== false) {
+-      return;
+-    }
+-
+-    // Otherwise show a generic error message
+-    phlog($e);
+-  }
+-
+ }
+diff --git a/src/applications/config/util/PhabricatorConfigLibraryVersions.php b/src/applications/config/util/PhabricatorConfigLibraryVersions.php
+new file mode 100644
+index 0000000000..68259bca8f
+--- /dev/null
++++ b/src/applications/config/util/PhabricatorConfigLibraryVersions.php
+@@ -0,0 +1,233 @@
++<?php
++
++/**
++ * Versions of the loaded libraries (Phorge, Arcanist, extensions), read
++ * from their working copies: commit, its date, and where it branched from
++ * a known upstream. Shown in the Config console and by "config.versions".
++ */
++final class PhabricatorConfigLibraryVersions extends Phobject {
++
++  public static function loadVersions() {
++    $specs = array(
++      'phorge',
++      'arcanist',
++    );
++
++    $all_libraries = PhutilBootloader::getInstance()->getAllLibraries();
++    // This puts the core libraries at the top:
++    $other_libraries = array_diff($all_libraries, $specs);
++    $specs = array_merge($specs, $other_libraries);
++
++    $log_futures = array();
++    $remote_futures = array();
++
++    foreach ($specs as $lib) {
++      $root = dirname(phutil_get_library_root($lib));
++
++      if (Filesystem::isPharPath($root)) {
++        continue;
++      }
++
++      $log_command = csprintf(
++        'git log --format=%s -n 1 --',
++        '%H %ct');
++
++      $remote_command = csprintf(
++        'git remote -v');
++
++      $log_futures[$lib] = id(new ExecFuture('%C', $log_command))
++        ->setCWD($root);
++
++      $remote_futures[$lib] = id(new ExecFuture('%C', $remote_command))
++        ->setCWD($root);
++    }
++
++    $all_futures = array_merge($log_futures, $remote_futures);
++
++    id(new FutureIterator($all_futures))
++      ->resolveAll();
++
++    // A repository may have a bunch of remotes, but we're only going to look
++    // for remotes we host to try to figure out where this repository branched.
++    $upstream_pattern =
++      '('.
++      implode('|', array(
++        'we\.phorge\.it/',
++        'github\.com/phorgeit/',
++        'github\.com/phacility/',
++        'secure\.phabricator\.com/',
++      )).
++      ')';
++
++    $upstream_futures = array();
++    $lib_upstreams = array();
++    foreach ($specs as $lib) {
++      if (!array_key_exists($lib, $remote_futures)) {
++        continue;
++      }
++      $remote_future = $remote_futures[$lib];
++
++      try {
++        list($stdout, $err) = $remote_future->resolvex();
++      } catch (CommandException $e) {
++        self::logGitErrorWithPotentialTips($e, $lib);
++        continue;
++      }
++
++      // These look like this, with a tab separating the first two fields:
++      // remote-name     http://remote.uri/ (push)
++
++      $upstreams = array();
++
++      $remotes = phutil_split_lines($stdout, false);
++      foreach ($remotes as $remote) {
++        $remote_pattern = '/^([^\t]+)\t([^ ]+) \(([^)]+)\)\z/';
++        $matches = null;
++        if (!preg_match($remote_pattern, $remote, $matches)) {
++          continue;
++        }
++
++        // Remote URIs are either "push" or "fetch": we only care about "fetch"
++        // URIs.
++        $type = $matches[3];
++        if ($type != 'fetch') {
++          continue;
++        }
++
++        $uri = $matches[2];
++        $is_upstream = preg_match($upstream_pattern, $uri);
++        if (!$is_upstream) {
++          continue;
++        }
++
++        $name = $matches[1];
++        $upstreams[$name] = $name;
++      }
++
++      // If we have several suitable upstreams, try to pick the one named
++      // "origin", if it exists. Otherwise, just pick the first one.
++      if (isset($upstreams['origin'])) {
++        $upstream = $upstreams['origin'];
++      } else if ($upstreams) {
++        $upstream = head($upstreams);
++      } else {
++        $upstream = null;
++      }
++
++      if (!$upstream) {
++        continue;
++      }
++
++      $lib_upstreams[$lib] = $upstream;
++
++      $merge_base_command = csprintf(
++        'git merge-base HEAD %s/master --',
++        $upstream);
++
++      $root = dirname(phutil_get_library_root($lib));
++
++      $upstream_futures[$lib] = id(new ExecFuture('%C', $merge_base_command))
++        ->setCWD($root);
++    }
++
++    if ($upstream_futures) {
++      id(new FutureIterator($upstream_futures))
++        ->resolveAll();
++    }
++
++    $results = array();
++    foreach ($log_futures as $lib => $future) {
++      try {
++        list($stdout, $err) = $future->resolvex();
++        list($hash, $epoch) = explode(' ', $stdout);
++      } catch (CommandException $e) {
++        $hash = null;
++        $epoch = null;
++        self::logGitErrorWithPotentialTips($e, $lib);
++     }
++
++      $result = array(
++        'hash' => $hash,
++        'epoch' => $epoch,
++        'upstream' => null,
++        'branchpoint' => null,
++      );
++
++      $upstream_future = idx($upstream_futures, $lib);
++      if ($upstream_future) {
++        try {
++          list($stdout, $err) = $upstream_future->resolvex();
++        } catch (CommandException $e) {
++          self::logGitErrorWithPotentialTips($e, $lib);
++          $err = true;
++        }
++        if (!$err) {
++          $branchpoint = trim($stdout);
++          if (strlen($branchpoint)) {
++            // We only list a branchpoint if it differs from HEAD.
++            if ($branchpoint != $hash) {
++              $result['upstream'] = $lib_upstreams[$lib];
++              $result['branchpoint'] = trim($stdout);
++            }
++          }
++        }
++      }
++
++      $results[$lib] = $result;
++    }
++
++    foreach ($specs as $lib) {
++      if (!array_key_exists($lib, $results)) {
++        $results[$lib] = array(
++          'hash' => null,
++          'epoch' => null,
++          'upstream' => null,
++          'branchpoint' => null,
++        );
++      }
++    }
++
++    return $results;
++  }
++
++  /**
++   * Help in better troubleshooting git errors.
++   * @param CommandException $e   Exception
++   * @param string           $lib Library name involved
++   */
++  private static function logGitErrorWithPotentialTips($e, $lib) {
++
++    // First, detect this specific error message related to [safe] stuff.
++    $expected_error_msg_part = 'detected dubious ownership in repository';
++    $stderr = $e->getStderr();
++    if (strpos($stderr, $expected_error_msg_part) !== false) {
++
++      // Found! Let's show a nice resolution tip.
++
++      // Complete path of the problematic repository.
++      $lib_root = dirname(phutil_get_library_root($lib));
++
++      phlog(pht(
++        "Cannot identify the version of the %s repository because ".
++        "the webserver does not trust it (more info on Task %s).\n".
++        "Try this system resolution:\n".
++        "sudo git config --system --add safe.directory %s",
++        $lib,
++        'https://we.phorge.it/T15282',
++        $lib_root));
++      return;
++    }
++
++    // Second, detect if .git does not exist
++    // https://we.phorge.it/T16023
++    $expected_error_msg_part = 'fatal: not a git repository '.
++      '(or any of the parent directories): .git';
++    if (strpos($stderr, $expected_error_msg_part) !== false) {
++      return;
++    }
++
++    // Otherwise show a generic error message
++    phlog($e);
++  }
++
++}
+-- 
+2.47.3
+
