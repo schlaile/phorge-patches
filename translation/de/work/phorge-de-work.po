@@ -3792,7 +3792,7 @@ msgstr ""
 "Wenn Du Deine Kopie verlierst, kannst Du ihn nicht wiederherstellen."
 
 msgid "Done"
-msgstr "Erledigt"
+msgstr "Fertig"
 
 msgid "Generate New Keypair"
 msgstr "Neues Schlüsselpaar erzeugen"
@@ -72215,6 +72215,140 @@ msgstr "Build erfolgreich!"
 #, php-format
 msgid "Failed to evaluate pht() call on line %d in \"%s\": %s"
 msgstr "pht()-Aufruf in Zeile %d in \"%s\" konnte nicht ausgewertet werden: %s"
+
+#: src/applications/config/application/PhabricatorConfigApplication.php:84
+msgid "Who may query the library versions over Conduit (\"config.versions\")."
+msgstr ""
+"Wer die Bibliotheksversionen über Conduit abfragen darf "
+"(\"config.versions\")."
+
+#: src/applications/config/capability/PhabricatorConfigVersionsCapability.php:13
+msgid "You do not have permission to query library versions."
+msgstr "Du hast keine Berechtigung, Bibliotheksversionen abzufragen."
+
+#: src/applications/config/capability/PhabricatorConfigVersionsCapability.php:9
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:22
+msgid "Can Query Library Versions"
+msgstr "Darf Bibliotheksversionen abfragen"
+
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:11
+msgid ""
+"Versions of the libraries this server runs (as in the Config console): for "
+"monitoring and for checking that a change is deployed."
+msgstr ""
+"Versionen der Bibliotheken, mit denen dieser Server läuft (wie in der "
+"Konfigurationskonsole): zur Überwachung und um zu prüfen, ob eine Änderung "
+"eingespielt ist."
+
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:18
+#, php-format
+msgid ""
+"Needs the \"%s\" capability of the Config application (administrators by "
+"default). Each library has its commit (\"version\"), the commit date as "
+"epoch, and, if it branched from a known upstream, that remote and the "
+"branchpoint; unknown values are null."
+msgstr ""
+"Erfordert die Berechtigung \"%s\" der Anwendung Konfiguration (standardmäßig "
+"Administratoren). Zu jeder Bibliothek gibt es ihren Commit (\"version\"), das"
+" Commit-Datum als Epoch und, wenn sie von einem bekannten Upstream abzweigt, "
+"dieses Remote und den Abzweigpunkt; unbekannte Werte sind null."
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:128
+msgid "Save Mood Pictures"
+msgstr "Stimmungsbilder speichern"
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:130
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:123
+msgid "Edit Mood Pictures"
+msgstr "Stimmungsbilder bearbeiten"
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:55
+#, php-format
+msgid "%s: not an image this server can use."
+msgstr "%s: kein Bild, das dieser Server verarbeiten kann."
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:86
+msgid ""
+"Pictures for moods are shown instead of the profile picture where an "
+"application asks for a mood (for example, a reviewer that is pleased with "
+"what it checked). Moods without a picture show the profile picture."
+msgstr ""
+"Stimmungsbilder erscheinen statt des Profilbilds, wo eine Anwendung nach "
+"einer Stimmung fragt (zum Beispiel ein Prüfer, der mit dem Geprüften "
+"zufrieden ist). Stimmungen ohne Bild zeigen das Profilbild."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:27
+msgid "Happy"
+msgstr "Froh"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:28
+msgid "Something worked out."
+msgstr "Etwas ist gelungen."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:31
+msgid "Pleased"
+msgstr "Zufrieden"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:32
+msgid "Content, approving."
+msgstr "Zufrieden, anerkennend."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:35
+msgid "Thinking"
+msgstr "Nachdenklich"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:36
+msgid "Still considering."
+msgstr "Prüft noch."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:40
+msgid "At work right now."
+msgstr "Arbeitet gerade."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:43
+msgid "Grumpy"
+msgstr "Missmutig"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:44
+msgid "Not satisfied."
+msgstr "Unzufrieden."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:47
+msgid "Worried"
+msgstr "Besorgt"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:48
+msgid "Something is wrong."
+msgstr "Etwas stimmt nicht."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:51
+msgid "Angry"
+msgstr "Verärgert"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:52
+msgid "A serious problem."
+msgstr "Ein ernstes Problem."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:55
+msgid "Surprised"
+msgstr "Überrascht"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:56
+msgid "Did not expect that."
+msgstr "Damit war nicht zu rechnen."
+
+#: src/applications/people/mood/PhabricatorUserMood.php:59
+msgid "Sleeping"
+msgstr "Schlafend"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:60
+msgid "Inactive or away."
+msgstr "Inaktiv oder abwesend."
+
+#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
+#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
+msgid "Done (inline comment)"
+msgstr "Erledigt"
 
 #, php-format
 #~ msgid ""

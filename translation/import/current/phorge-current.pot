@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Phorge\n"
-"POT-Creation-Date: 2026-11-25 16:26+0100\n"
+"POT-Creation-Date: 2026-12-07 14:18+0100\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -6589,6 +6589,11 @@ msgstr ""
 msgid "%s: Would update file dimensions (dry run)"
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:55
+#, php-format
+msgid "%s: not an image this server can use."
+msgstr ""
+
 #: src/applications/diffusion/view/DiffusionSourceLinkView.php:170
 #, php-format
 msgid "%s:%s"
@@ -8105,6 +8110,10 @@ msgstr ""
 
 #: src/applications/differential/editor/DifferentialTransactionEditor.php:745
 msgid "A revision's reviewers change."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:52
+msgid "A serious problem."
 msgstr ""
 
 #: src/applications/auth/storage/PhabricatorAuthSession.php:139
@@ -9892,7 +9901,7 @@ msgstr ""
 
 #: src/applications/people/typeahead/PhabricatorPeopleDatasource.php:89
 #: src/applications/people/typeahead/PhabricatorPeopleDatasource.php:94
-#: src/applications/people/view/PhabricatorUserCardView.php:84
+#: src/applications/people/view/PhabricatorUserCardView.php:97
 #: src/applications/people/customfield/PhabricatorUserRolesField.php:27
 #: src/applications/people/controller/PhabricatorPeopleProfileController.php:48
 msgid "Administrator"
@@ -11753,6 +11762,10 @@ msgstr ""
 msgid "Anchors Away"
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:51
+msgid "Angry"
+msgstr ""
+
 #: src/applications/people/icon/PhabricatorPeopleIconSet.php:135
 msgid "Animal"
 msgstr ""
@@ -12307,7 +12320,7 @@ msgstr ""
 msgid "Approve Authorization"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:175
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:183
 msgid "Approve User"
 msgstr ""
 
@@ -12828,6 +12841,10 @@ msgstr ""
 
 #: src/applications/config/check/PhabricatorDaemonsSetupCheck.php:78
 msgid "At least one daemon is currently running as the wrong user."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:40
+msgid "At work right now."
 msgstr ""
 
 #: src/applications/diviner/atomizer/DivinerPHPAtomizer.php:239
@@ -14300,7 +14317,7 @@ msgstr ""
 msgid "Big Info View"
 msgstr ""
 
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:351
+#: src/applications/config/controller/PhabricatorConfigConsoleController.php:168
 #: src/applications/celerity/CelerityResourceMapGenerator.php:94
 msgid "Binary"
 msgstr ""
@@ -15644,6 +15661,7 @@ msgstr ""
 msgid "Business Card"
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:39
 #: src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php:108
 msgid "Busy"
 msgstr ""
@@ -16498,6 +16516,11 @@ msgstr ""
 msgid "Can Push"
 msgstr ""
 
+#: src/applications/config/capability/PhabricatorConfigVersionsCapability.php:9
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:22
+msgid "Can Query Library Versions"
+msgstr ""
+
 #: src/applications/base/PhabricatorApplication.php:596
 msgid "Can Use Application"
 msgstr ""
@@ -16674,7 +16697,7 @@ msgstr ""
 msgid "Cancelled."
 msgstr ""
 
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:386
+#: src/applications/config/util/PhabricatorConfigLibraryVersions.php:211
 #, php-format
 msgid ""
 "Cannot identify the version of the %s repository because the webserver does not trust it (more info on Task %s).\n"
@@ -16990,7 +17013,7 @@ msgstr ""
 
 #: src/applications/people/controller/PhabricatorPeopleRenameController.php:27
 #: src/applications/people/controller/PhabricatorPeopleRenameController.php:100
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:147
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:155
 msgid "Change Username"
 msgstr ""
 
@@ -20174,6 +20197,10 @@ msgstr ""
 msgid "Content with no known source."
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:32
+msgid "Content, approving."
+msgstr ""
+
 #: src/applications/diviner/controller/DivinerBookController.php:110
 #: src/applications/diviner/controller/DivinerAtomController.php:229
 #: src/applications/phriction/controller/PhrictionDocumentController.php:675
@@ -23177,7 +23204,7 @@ msgstr ""
 msgid "Delete Step"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:207
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:215
 #: src/applications/people/controller/PhabricatorPeopleDeleteController.php:24
 msgid "Delete User"
 msgstr ""
@@ -23716,6 +23743,10 @@ msgstr ""
 msgid "Did Nothing"
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:56
+msgid "Did not expect that."
+msgstr ""
+
 #: src/applications/extensions/management/PhorgeRemoveExtensionsWorkflow.php:154
 #, php-format
 msgid "Did not find an extension with %s \"%s\"."
@@ -24036,7 +24067,7 @@ msgid ""
 "email."
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:157
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:165
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:90
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:97
 msgid "Disable Account"
@@ -24679,7 +24710,7 @@ msgstr ""
 #: src/applications/legalpad/editor/LegalpadDocumentEditEngine.php:65
 #: src/applications/legalpad/controller/LegalpadDocumentSignatureVerificationController.php:69
 #: src/applications/phriction/editor/PhrictionDocumentEditEngine.php:61
-#: src/applications/search/view/PhabricatorSearchResultView.php:36
+#: src/applications/search/view/PhabricatorSearchResultView.php:46
 msgid "Document"
 msgstr ""
 
@@ -24842,12 +24873,17 @@ msgstr ""
 msgid "Don't require email verification"
 msgstr ""
 
-#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
-#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
 #: src/applications/herald/controller/HeraldWebhookKeyController.php:52
 #: src/applications/transactions/controller/PhabricatorApplicationTransactionDetailController.php:30
 #: src/applications/system/controller/PhabricatorSystemObjectController.php:34
+#: src/applications/settings/panel/PhabricatorEmailAddressesSettingsPanel.php:242
+#: src/applications/settings/controller/PhabricatorSettingsTimezoneController.php:52
 msgid "Done"
+msgstr ""
+
+#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
+#: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
+msgid "Done (inline comment)"
 msgstr ""
 
 #: src/applications/celerity/management/CelerityManagementGenerateSpritesWorkflow.php:96
@@ -26147,6 +26183,11 @@ msgstr ""
 msgid "Edit Mocks"
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:130
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:123
+msgid "Edit Mood Pictures"
+msgstr ""
+
 #: src/applications/policy/controller/PhorgePolicyViewNamedPolicyController.php:63
 msgid "Edit Named Policy"
 msgstr ""
@@ -26545,7 +26586,7 @@ msgstr ""
 msgid "Edit Service: %s"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:123
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:131
 msgid "Edit Settings"
 msgstr ""
 
@@ -27071,7 +27112,7 @@ msgstr ""
 msgid "Email Login"
 msgstr ""
 
-#: src/applications/people/view/PhabricatorUserCardView.php:80
+#: src/applications/people/view/PhabricatorUserCardView.php:93
 #: src/applications/people/controller/PhabricatorPeopleProfileController.php:74
 msgid "Email Not Verified"
 msgstr ""
@@ -27293,7 +27334,7 @@ msgid ""
 "Enable %s? They will be able to access this server and receive email again."
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:154
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:162
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:107
 msgid "Enable Account"
 msgstr ""
@@ -31879,7 +31920,7 @@ msgstr ""
 msgid "Global Search"
 msgstr ""
 
-#: src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php:292
+#: src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php:293
 #, php-format
 msgid "Global Search Results For %s Term(s):"
 msgstr ""
@@ -32105,6 +32146,10 @@ msgstr ""
 msgid "Group stuff into big piles."
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:43
+msgid "Grumpy"
+msgstr ""
+
 #: src/applications/auth/message/PhabricatorAuthChangeUsernameMessageType.php:14
 msgid ""
 "Guidance in the \"Change Username\" dialog for requesting a username change."
@@ -32299,6 +32344,10 @@ msgstr ""
 
 #: src/infrastructure/daemon/PhutilDaemonHandle.php:222
 msgid "Hang detected. Restarting process."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:27
+msgid "Happy"
 msgstr ""
 
 #: src/applications/harbormaster/application/PhabricatorHarbormasterApplication.php:10
@@ -34514,6 +34563,10 @@ msgstr ""
 
 #: src/applications/repository/query/PhabricatorRepositorySearchEngine.php:153
 msgid "Inactive Repositories"
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:60
+msgid "Inactive or away."
 msgstr ""
 
 #: src/applications/config/check/PhabricatorExtraConfigSetupCheck.php:331
@@ -38016,7 +38069,7 @@ msgstr ""
 msgid "Make 'Test Plan' field optional"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:133
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:141
 #: src/applications/people/controller/PhabricatorPeopleEmpowerController.php:52
 #: src/applications/people/controller/PhabricatorPeopleEmpowerController.php:58
 msgid "Make Administrator"
@@ -40427,6 +40480,15 @@ msgstr ""
 #: src/applications/diffusion/query/DiffusionCommitRequiredActionResultBucket.php:37
 #: src/applications/diffusion/DiffusionCommitAuditStatus.php:164
 msgid "Needs Verification"
+msgstr ""
+
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:18
+#, php-format
+msgid ""
+"Needs the \"%s\" capability of the Config application (administrators by "
+"default). Each library has its commit (\"version\"), the commit date as "
+"epoch, and, if it branched from a known upstream, that remote and the "
+"branchpoint; unknown values are null."
 msgstr ""
 
 #: src/applications/differential/conduit/DifferentialCreateInlineConduitAPIMethod.php:37
@@ -43337,7 +43399,7 @@ msgstr ""
 msgid "Not Attending Event"
 msgstr ""
 
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:334
+#: src/applications/config/controller/PhabricatorConfigConsoleController.php:151
 msgid "Not Available"
 msgstr ""
 
@@ -43571,6 +43633,10 @@ msgstr ""
 
 #: src/applications/flag/herald/PhabricatorFlagRemoveFlagHeraldAction.php:66
 msgid "Not marked with any flag."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:44
+msgid "Not satisfied."
 msgstr ""
 
 #: src/applications/search/engine/PhabricatorSearchEngineAPIMethod.php:248
@@ -45253,7 +45319,7 @@ msgstr ""
 msgid "Other Services"
 msgstr ""
 
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:363
+#: src/applications/config/controller/PhabricatorConfigConsoleController.php:180
 msgid "Other Version Information"
 msgstr ""
 
@@ -46571,7 +46637,7 @@ msgid "Patch size exceeds configured byte size limit (\"%s\") of %s."
 msgstr ""
 
 #: src/infrastructure/diff/view/PHUIDiffTableOfContentsListView.php:240
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:353
+#: src/applications/config/controller/PhabricatorConfigConsoleController.php:170
 #: src/applications/repository/management/PhabricatorRepositoryManagementListPathsWorkflow.php:33
 #: src/applications/phriction/herald/PhrictionDocumentPathHeraldField.php:9
 #: src/applications/differential/query/DifferentialChangesetSearchEngine.php:141
@@ -47092,6 +47158,13 @@ msgstr ""
 msgid "Picture From %s"
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:86
+msgid ""
+"Pictures for moods are shown instead of the profile picture where an "
+"application asks for a mood (for example, a reviewer that is pleased with "
+"what it checked). Moods without a picture show the profile picture."
+msgstr ""
+
 #: src/applications/tokens/query/PhabricatorTokenQuery.php:39
 msgid "Piece of Eight"
 msgstr ""
@@ -47235,6 +47308,10 @@ msgstr ""
 
 #: src/applications/legalpad/controller/LegalpadDocumentSignatureVerificationController.php:66
 msgid "Please verify this document signature."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:31
+msgid "Pleased"
 msgstr ""
 
 #: src/applications/files/builtin/PhabricatorFilesComposeIconBuiltinFile.php:231
@@ -50818,7 +50895,7 @@ msgstr ""
 msgid "Referenced"
 msgstr ""
 
-#: src/applications/files/controller/PhabricatorFileUICurtainListController.php:56
+#: src/applications/files/controller/PhabricatorFileUICurtainListController.php:91
 #: src/applications/files/engineextension/PhabricatorFilesCurtainExtension.php:106
 msgid "Referenced Files"
 msgstr ""
@@ -51289,7 +51366,7 @@ msgstr ""
 #: src/applications/settings/panel/PhabricatorEmailAddressesSettingsPanel.php:93
 #: src/applications/settings/panel/PhabricatorEmailAddressesSettingsPanel.php:130
 #: src/applications/project/view/PhabricatorProjectUserListView.php:149
-#: src/applications/badges/view/PhabricatorBadgesRecipientsListView.php:75
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:110
 msgid "Remove"
 msgstr ""
 
@@ -51330,7 +51407,7 @@ msgstr ""
 msgid "Remove Action: %s"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:130
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:138
 #: src/applications/people/controller/PhabricatorPeopleEmpowerController.php:44
 #: src/applications/people/controller/PhabricatorPeopleEmpowerController.php:49
 msgid "Remove Administrator"
@@ -54387,6 +54464,10 @@ msgstr ""
 msgid "Save Mentions"
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:128
+msgid "Save Mood Pictures"
+msgstr ""
+
 #: src/applications/differential/relationships/DifferentialRevisionHasParentRelationship.php:37
 msgid "Save Parent Revisions"
 msgstr ""
@@ -55746,7 +55827,7 @@ msgstr ""
 msgid "Send Test Notification"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:163
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:171
 #: src/applications/people/controller/PhabricatorPeopleWelcomeController.php:89
 msgid "Send Welcome Email"
 msgstr ""
@@ -57719,6 +57800,10 @@ msgstr ""
 msgid "Sleep for a specified number of seconds."
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:59
+msgid "Sleeping"
+msgstr ""
+
 #: src/applications/repository/daemon/PhabricatorRepositoryPullLocalDaemon.php:558
 #, php-format
 msgid "Sleeping for %s more second(s)..."
@@ -57949,8 +58034,16 @@ msgstr ""
 msgid "Something Stays Your Hand"
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:48
+msgid "Something is wrong."
+msgstr ""
+
 #: src/applications/repository/worker/commitchangeparser/PhabricatorRepositorySvnCommitChangeParserWorker.php:204
 msgid "Something is wrong; source of a copy must exist."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:28
+msgid "Something worked out."
 msgstr ""
 
 #: src/applications/project/order/PhabricatorProjectColumnCreatedOrder.php:9
@@ -59211,6 +59304,10 @@ msgstr ""
 msgid "Still Importing..."
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:36
+msgid "Still considering."
+msgstr ""
+
 #: src/view/phui/PHUIIconCircleView.php:113
 #: src/applications/phrequent/query/PhrequentSearchEngine.php:187
 msgid "Stop"
@@ -60083,6 +60180,10 @@ msgstr ""
 
 #: src/applications/config/schema/PhabricatorConfigStorageSchema.php:112
 msgid "Surplus Key"
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:55
+msgid "Surprised"
 msgstr ""
 
 #: src/applications/config/option/PhabricatorClusterConfigOptions.php:116
@@ -64014,6 +64115,10 @@ msgstr ""
 
 #: src/applications/pholio/application/PhabricatorPholioApplication.php:26
 msgid "Things before they were cool."
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:35
+msgid "Thinking"
 msgstr ""
 
 #: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:914
@@ -68481,7 +68586,7 @@ msgstr ""
 msgid "This trigger is not used by any columns."
 msgstr ""
 
-#: src/applications/people/view/PhabricatorUserCardView.php:124
+#: src/applications/people/view/PhabricatorUserCardView.php:137
 msgid "This user can not see this object."
 msgstr ""
 
@@ -72056,7 +72161,7 @@ msgstr ""
 msgid "Unapproved"
 msgstr ""
 
-#: src/applications/people/view/PhabricatorUserCardView.php:76
+#: src/applications/people/view/PhabricatorUserCardView.php:89
 msgid "Unapproved Account"
 msgstr ""
 
@@ -75329,7 +75434,7 @@ msgid "Verifying database schemata on \"%s\"..."
 msgstr ""
 
 #: src/applications/config/controller/PhabricatorConfigConsoleController.php:121
-#: src/applications/config/controller/PhabricatorConfigConsoleController.php:352
+#: src/applications/config/controller/PhabricatorConfigConsoleController.php:169
 #: src/applications/config/controller/services/PhabricatorConfigCacheController.php:123
 #: src/applications/diffusion/view/DiffusionSyncLogListView.php:58
 #: src/applications/diffusion/management/DiffusionRepositoryStorageManagementPanel.php:229
@@ -75420,6 +75525,12 @@ msgstr ""
 msgid "Versions must have a name."
 msgstr ""
 
+#: src/applications/config/conduit/ConfigVersionsConduitAPIMethod.php:11
+msgid ""
+"Versions of the libraries this server runs (as in the Config console): for "
+"monitoring and for checking that a change is deployed."
+msgstr ""
+
 #: src/applications/diffusion/controller/DiffusionCommitController.php:325
 #: src/applications/diffusion/controller/DiffusionCommitController.php:354
 msgid "Very Large Commit"
@@ -75476,7 +75587,7 @@ msgstr ""
 msgid "View Active Keys"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:190
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:198
 msgid "View Activity Log"
 msgstr ""
 
@@ -77270,6 +77381,10 @@ msgstr ""
 msgid "Who Should Sign?"
 msgstr ""
 
+#: src/applications/config/application/PhabricatorConfigApplication.php:84
+msgid "Who may query the library versions over Conduit (\"config.versions\")."
+msgstr ""
+
 #: src/applications/console/plugin/DarkConsoleServicesPlugin.php:122
 msgid "Whole Table"
 msgstr ""
@@ -77551,6 +77666,10 @@ msgstr ""
 
 #: src/applications/doorkeeper/option/PhabricatorAsanaConfigOptions.php:111
 msgid "Workspace Name"
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:47
+msgid "Worried"
 msgstr ""
 
 #: src/applications/extensions/config/PhorgeExtensionsManageLoadLibraries.php:32
@@ -79804,6 +79923,10 @@ msgstr ""
 #: src/applications/diffusion/capability/DiffusionPushCapability.php:12
 #: src/applications/diffusion/ssh/DiffusionSSHWorkflow.php:284
 msgid "You do not have permission to push to this repository."
+msgstr ""
+
+#: src/applications/config/capability/PhabricatorConfigVersionsCapability.php:13
+msgid "You do not have permission to query library versions."
 msgstr ""
 
 #: src/applications/dashboard/engine/PhabricatorDashboardPanelRenderingEngine.php:131
