@@ -1,0 +1,246 @@
+From eb777f95ebe33da4a1aee6719084dd7e0c2a1a75 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Fri, 4 Dec 2026 23:54:07 +0100
+Subject: [PATCH] Files: preview images in referenced file lists
+
+File handles of transformable images carry a thumbnail, so the
+"Referenced Files" curtain panel shows small pictures instead of
+generic file icons. "View All Files" shows images as a grid of
+previews, with other files listed below.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ resources/celerity/map.php                    |  8 ++-
+ ...PhabricatorFileUICurtainListController.php | 59 ++++++++++++++++++-
+ .../phid/PhabricatorFileFilePHIDType.php      |  8 +++
+ .../application/files/file-curtain-list.css   | 50 ++++++++++++++++
+ .../css/phui/phui-curtain-object-ref-view.css |  3 +-
+ 5 files changed, 121 insertions(+), 7 deletions(-)
+ create mode 100644 webroot/rsrc/css/application/files/file-curtain-list.css
+
+diff --git a/resources/celerity/map.php b/resources/celerity/map.php
+index 08cfce83c2..96a3f1cbb3 100644
+--- a/resources/celerity/map.php
++++ b/resources/celerity/map.php
+@@ -9,7 +9,7 @@ return array(
+   'names' => array(
+     'conpherence.pkg.css' => '7ee12c0b',
+     'conpherence.pkg.js' => 'b9c54e6f',
+-    'core.pkg.css' => '179690d0',
++    'core.pkg.css' => '5baa878f',
+     'core.pkg.js' => 'c3399642',
+     'dark-console.pkg.js' => 'fc078065',
+     'differential.pkg.css' => '3b62b212',
+@@ -70,6 +70,7 @@ return array(
+     'rsrc/css/application/diffusion/diffusion-readme.css' => 'e277d45b',
+     'rsrc/css/application/diffusion/diffusion-repository.css' => 'd9f8ff47',
+     'rsrc/css/application/diffusion/diffusion.css' => '1e79db45',
++    'rsrc/css/application/files/file-curtain-list.css' => 'd0420890',
+     'rsrc/css/application/files/global-drag-and-drop.css' => 'e412c4f6',
+     'rsrc/css/application/flag/flag.css' => '64dacab2',
+     'rsrc/css/application/harbormaster/harbormaster.css' => '9346e08b',
+@@ -137,7 +138,7 @@ return array(
+     'rsrc/css/phui/phui-comment-form.css' => '6b3b8dc0',
+     'rsrc/css/phui/phui-comment-panel.css' => 'ec4e31c0',
+     'rsrc/css/phui/phui-crumbs-view.css' => '30342804',
+-    'rsrc/css/phui/phui-curtain-object-ref-view.css' => '73b0e59c',
++    'rsrc/css/phui/phui-curtain-object-ref-view.css' => 'f8e026ff',
+     'rsrc/css/phui/phui-curtain-view.css' => '68c5efb6',
+     'rsrc/css/phui/phui-document-pro.css' => '3c7ec9f7',
+     'rsrc/css/phui/phui-document-summary.css' => 'b068eed1',
+@@ -498,6 +499,7 @@ return array(
+     'diffusion-readme-css' => 'e277d45b',
+     'diffusion-repository-css' => 'd9f8ff47',
+     'diviner-shared-css' => 'e010b9e0',
++    'file-curtain-list-css' => 'd0420890',
+     'font-fontawesome' => 'a0a9ede5',
+     'font-lato' => '90721212',
+     'fuel-grid-css' => '66697240',
+@@ -756,7 +758,7 @@ return array(
+     'phui-comment-form-css' => '6b3b8dc0',
+     'phui-comment-panel-css' => 'ec4e31c0',
+     'phui-crumbs-view-css' => '30342804',
+-    'phui-curtain-object-ref-view-css' => '73b0e59c',
++    'phui-curtain-object-ref-view-css' => 'f8e026ff',
+     'phui-curtain-view-css' => '68c5efb6',
+     'phui-document-summary-view-css' => 'b068eed1',
+     'phui-document-view-css' => '9556d2c2',
+diff --git a/src/applications/files/controller/PhabricatorFileUICurtainListController.php b/src/applications/files/controller/PhabricatorFileUICurtainListController.php
+index 3049f4ddeb..6c257730d4 100644
+--- a/src/applications/files/controller/PhabricatorFileUICurtainListController.php
++++ b/src/applications/files/controller/PhabricatorFileUICurtainListController.php
+@@ -32,11 +32,46 @@ final class PhabricatorFileUICurtainListController
+     $file_phids = mpull($attachments, 'getFilePHID');
+     $file_handles = $viewer->loadHandles($file_phids);
+ 
++    $preview = PhabricatorFileTransform::getTransformByKey(
++      PhabricatorFileThumbnailTransform::TRANSFORM_PREVIEW);
++
++    // Images show as a grid of previews, other files as a list below.
++    $tiles = array();
++    $other_count = 0;
+     $list = id(new PHUIObjectItemListView())
+       ->setUser($viewer);
+     foreach ($attachments as $attachment) {
+       $file_phid = $attachment->getFilePHID();
+       $handle = $file_handles[$file_phid];
++      $file = $attachment->getFile();
++
++      if ($file && $file->isViewableImage() &&
++          $file->isTransformableImage()) {
++        $tiles[] = phutil_tag(
++          'a',
++          array(
++            'class' => 'file-curtain-list-tile',
++            'href' => $handle->getURI(),
++            'title' => $handle->getFullName(),
++          ),
++          array(
++            phutil_tag(
++              'span',
++              array('class' => 'file-curtain-list-tile-image'),
++              phutil_tag(
++                'img',
++                array(
++                  'src' => $file->getURIForTransform($preview),
++                  'alt' => $handle->getFullName(),
++                  'loading' => 'lazy',
++                ))),
++            phutil_tag(
++              'span',
++              array('class' => 'file-curtain-list-tile-name'),
++              $handle->getFullName()),
++          ));
++        continue;
++      }
+ 
+       $item = id(new PHUIObjectItemView())
+         ->setHeader($handle->getFullName())
+@@ -48,14 +83,32 @@ final class PhabricatorFileUICurtainListController
+       }
+ 
+       $list->addItem($item);
++      $other_count++;
+     }
+ 
+-    return $this->newDialog()
++    $dialog = $this->newDialog()
+       ->setViewer($viewer)
+-      ->setWidth(AphrontDialogView::WIDTH_FORM)
+       ->setTitle(pht('Referenced Files'))
+-      ->setObjectList($list)
+       ->addCancelButton($object_handle->getURI(), pht('Close'));
++
++    if (!$tiles) {
++      return $dialog
++        ->setWidth(AphrontDialogView::WIDTH_FORM)
++        ->setObjectList($list);
++    }
++
++    require_celerity_resource('file-curtain-list-css');
++    $dialog
++      ->setWidth(AphrontDialogView::WIDTH_FULL)
++      ->appendChild(
++        phutil_tag(
++          'div',
++          array('class' => 'file-curtain-list-grid'),
++          $tiles));
++    if ($other_count) {
++      $dialog->setObjectList($list);
++    }
++    return $dialog;
+   }
+ 
+ }
+diff --git a/src/applications/files/phid/PhabricatorFileFilePHIDType.php b/src/applications/files/phid/PhabricatorFileFilePHIDType.php
+index 211e90496e..2529e59d19 100644
+--- a/src/applications/files/phid/PhabricatorFileFilePHIDType.php
++++ b/src/applications/files/phid/PhabricatorFileFilePHIDType.php
+@@ -42,6 +42,14 @@ final class PhabricatorFileFilePHIDType extends PhabricatorPHIDType {
+ 
+       $icon = FileTypeIcon::getFileIcon($name);
+       $handle->setIcon($icon);
++
++      // Images show a small thumbnail wherever handles show pictures, so
++      // lists of files can be told apart at a glance.
++      if ($file->isViewableImage() && $file->isTransformableImage()) {
++        $xform = PhabricatorFileTransform::getTransformByKey(
++          PhabricatorFileThumbnailTransform::TRANSFORM_THUMBGRID);
++        $handle->setImageURI($file->getURIForTransform($xform));
++      }
+     }
+   }
+ 
+diff --git a/webroot/rsrc/css/application/files/file-curtain-list.css b/webroot/rsrc/css/application/files/file-curtain-list.css
+new file mode 100644
+index 0000000000..215e5fda08
+--- /dev/null
++++ b/webroot/rsrc/css/application/files/file-curtain-list.css
+@@ -0,0 +1,50 @@
++/**
++ * @provides file-curtain-list-css
++ */
++
++.file-curtain-list-grid {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 12px;
++  margin-bottom: 12px;
++}
++
++.file-curtain-list-tile {
++  display: flex;
++  flex-direction: column;
++  width: 220px;
++  text-decoration: none;
++}
++
++.file-curtain-list-tile:hover {
++  text-decoration: none;
++}
++
++.file-curtain-list-tile-image {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  height: 220px;
++  background: {$lightgreybackground};
++  border: 1px solid {$lightgreyborder};
++  border-radius: 3px;
++  overflow: hidden;
++}
++
++.file-curtain-list-tile:hover .file-curtain-list-tile-image {
++  border-color: {$blueborder};
++}
++
++.file-curtain-list-tile-image img {
++  max-width: 100%;
++  max-height: 100%;
++}
++
++.file-curtain-list-tile-name {
++  margin-top: 4px;
++  color: {$darkgreytext};
++  font-size: {$smallerfontsize};
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
+diff --git a/webroot/rsrc/css/phui/phui-curtain-object-ref-view.css b/webroot/rsrc/css/phui/phui-curtain-object-ref-view.css
+index 9a8a1a1c3a..20e1c20a71 100644
+--- a/webroot/rsrc/css/phui/phui-curtain-object-ref-view.css
++++ b/webroot/rsrc/css/phui/phui-curtain-object-ref-view.css
+@@ -24,7 +24,8 @@
+ .phui-curtain-object-ref-view-image-cell > a {
+   height: 24px;
+   width: 24px;
+-  background-size: 100%;
++  background-size: cover;
++  background-position: center;
+   border-radius: 3px;
+   display: block;
+   position: absolute;
+-- 
+2.47.3
+

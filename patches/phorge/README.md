@@ -582,3 +582,38 @@ Upstream candidate: yes (no local assumptions).
 
 Verification (vorschau testenv): refused without the capability, full
 list with it; console unchanged.
+
+### `027` to `033`: fork commits of 28.11. to 04.12.2026
+
+Exported from the `phorge` fork as they are there, but without the hunks in
+`PhabricatorGermanTranslation.php`: the German strings live in
+`translation/de/work/phorge-de-work.po` (synced in bc9fb9f) and the class is
+generated from it.
+
+- `027-link-fulltext-results-to-matching-part.patch`: new
+  `PhabricatorPHIDType::getFulltextResultURI()`, so a type can link global
+  search results to the matching part of a long object. Default null keeps
+  the handle URI. Upstream candidate: yes.
+- `028-keep-function-keys-from-turning-into-file-links.patch`: plain object
+  references get their own ID pattern; files use it to leave F1 to F24 as
+  text, `{F3}` still embeds. With unit test. Upstream candidate: yes.
+- `029-separate-inline-comment-done-state.patch`: the state of an inline
+  comment gets its own key "Done (inline comment)" (English: "Done"), so a
+  translation can name the button "Done" and the state differently
+  (German: "Fertig" / "Erledigt"). Upstream candidate: yes.
+- `030-close-display-only-dialog-on-outside-click.patch`: a click beside a
+  dialog without input fields closes it, like escape. Includes the celerity
+  map. Upstream candidate: maybe (behaviour change).
+- `031-add-user-mood-pictures.patch`: pictures for a fixed set of moods per
+  user (often a bot), "Edit Mood Pictures" next to the profile picture,
+  `PhabricatorUserMoodImage::loadImageURIs()` falls back to the profile
+  picture. New table via autopatch `20261201.user.moodimage.sql`. Local
+  (used by the agent threads).
+- `032-show-mood-picture-in-hovercards.patch`: a hovercard spec may name a
+  mood; the user card then shows that picture. Needs 031. Local.
+- `033-preview-images-in-referenced-file-lists.patch`: thumbnails in the
+  "Referenced Files" curtain panel and a preview grid in "View All Files".
+  Upstream candidate: yes.
+
+Verification: the series applies with `git am` on fork commit 7210a3bc7e;
+the result equals eb777f95eb except for the German class.

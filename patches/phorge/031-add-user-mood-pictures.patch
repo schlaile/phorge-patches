@@ -1,0 +1,439 @@
+From ea94fdc5eb2421ad7e1c826b755d6ca6f43f9afb Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Tue, 1 Dec 2026 15:09:25 +0100
+Subject: [PATCH] People: pictures for moods
+
+A user (often a bot) may have pictures for a fixed set of moods besides
+the profile picture: happy, pleased, thinking, busy, grumpy, worried,
+angry, surprised, sleeping. The keys are fixed and English so they mean
+the same everywhere; names are translated. "Edit Mood Pictures" next to
+"Edit Profile Picture" uploads or removes one per mood, with the same
+rights. Applications ask PhabricatorUserMoodImage::loadImageURIs() for a
+mood and get the profile picture where there is none.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../autopatches/20261201.user.moodimage.sql   |   9 +
+ src/__phutil_library_map__.php                |   6 +
+ .../PhabricatorPeopleApplication.php          |   2 +
+ ...abricatorPeopleProfileManageController.php |   8 +
+ ...habricatorPeopleProfileMoodsController.php | 156 ++++++++++++++++++
+ .../people/mood/PhabricatorUserMood.php       |  73 ++++++++
+ .../people/mood/PhabricatorUserMoodImage.php  |  76 +++++++++
+ 7 files changed, 330 insertions(+)
+ create mode 100644 resources/sql/autopatches/20261201.user.moodimage.sql
+ create mode 100644 src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php
+ create mode 100644 src/applications/people/mood/PhabricatorUserMood.php
+ create mode 100644 src/applications/people/mood/PhabricatorUserMoodImage.php
+
+diff --git a/resources/sql/autopatches/20261201.user.moodimage.sql b/resources/sql/autopatches/20261201.user.moodimage.sql
+new file mode 100644
+index 0000000000..6fb8229011
+--- /dev/null
++++ b/resources/sql/autopatches/20261201.user.moodimage.sql
+@@ -0,0 +1,9 @@
++CREATE TABLE {$NAMESPACE}_user.user_moodimage (
++  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
++  userPHID VARBINARY(64) NOT NULL,
++  mood VARCHAR(32) NOT NULL COLLATE {$COLLATE_TEXT},
++  filePHID VARBINARY(64) NOT NULL,
++  dateCreated INT UNSIGNED NOT NULL,
++  dateModified INT UNSIGNED NOT NULL,
++  UNIQUE KEY `key_user` (userPHID, mood)
++) ENGINE=InnoDB, COLLATE {$COLLATE_TEXT};
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index 763163c092..56cd9bf28b 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -4185,6 +4185,7 @@ phutil_register_library_map(array(
+     'PhabricatorPeopleProfileEditController' => 'applications/people/controller/PhabricatorPeopleProfileEditController.php',
+     'PhabricatorPeopleProfileManageController' => 'applications/people/controller/PhabricatorPeopleProfileManageController.php',
+     'PhabricatorPeopleProfileMenuEngine' => 'applications/people/engine/PhabricatorPeopleProfileMenuEngine.php',
++    'PhabricatorPeopleProfileMoodsController' => 'applications/people/controller/PhabricatorPeopleProfileMoodsController.php',
+     'PhabricatorPeopleProfilePictureController' => 'applications/people/controller/PhabricatorPeopleProfilePictureController.php',
+     'PhabricatorPeopleProfileRevisionsController' => 'applications/people/controller/PhabricatorPeopleProfileRevisionsController.php',
+     'PhabricatorPeopleProfileTasksAssignedController' => 'applications/people/controller/PhabricatorPeopleProfileTasksAssignedController.php',
+@@ -5111,6 +5112,8 @@ phutil_register_library_map(array(
+     'PhabricatorUserLogTypeDatasource' => 'applications/people/typeahead/PhabricatorUserLogTypeDatasource.php',
+     'PhabricatorUserLogView' => 'applications/people/view/PhabricatorUserLogView.php',
+     'PhabricatorUserMessageCountCacheType' => 'applications/people/cache/PhabricatorUserMessageCountCacheType.php',
++    'PhabricatorUserMood' => 'applications/people/mood/PhabricatorUserMood.php',
++    'PhabricatorUserMoodImage' => 'applications/people/mood/PhabricatorUserMoodImage.php',
+     'PhabricatorUserNotificationCountCacheType' => 'applications/people/cache/PhabricatorUserNotificationCountCacheType.php',
+     'PhabricatorUserNotifyTransaction' => 'applications/people/xaction/PhabricatorUserNotifyTransaction.php',
+     'PhabricatorUserPHIDResolver' => 'applications/phid/resolver/PhabricatorUserPHIDResolver.php',
+@@ -10659,6 +10662,7 @@ phutil_register_library_map(array(
+     'PhabricatorPeopleProfileEditController' => 'PhabricatorPeopleProfileController',
+     'PhabricatorPeopleProfileManageController' => 'PhabricatorPeopleProfileController',
+     'PhabricatorPeopleProfileMenuEngine' => 'PhabricatorProfileMenuEngine',
++    'PhabricatorPeopleProfileMoodsController' => 'PhabricatorPeopleProfileController',
+     'PhabricatorPeopleProfilePictureController' => 'PhabricatorPeopleProfileController',
+     'PhabricatorPeopleProfileRevisionsController' => 'PhabricatorPeopleProfileController',
+     'PhabricatorPeopleProfileTasksAssignedController' => 'PhabricatorPeopleProfileController',
+@@ -11770,6 +11774,8 @@ phutil_register_library_map(array(
+     'PhabricatorUserLogTypeDatasource' => 'PhabricatorTypeaheadDatasource',
+     'PhabricatorUserLogView' => 'AphrontView',
+     'PhabricatorUserMessageCountCacheType' => 'PhabricatorUserCacheType',
++    'PhabricatorUserMood' => 'Phobject',
++    'PhabricatorUserMoodImage' => 'PhabricatorUserDAO',
+     'PhabricatorUserNotificationCountCacheType' => 'PhabricatorUserCacheType',
+     'PhabricatorUserNotifyTransaction' => 'PhabricatorUserTransactionType',
+     'PhabricatorUserPHIDResolver' => 'PhabricatorPHIDResolver',
+diff --git a/src/applications/people/application/PhabricatorPeopleApplication.php b/src/applications/people/application/PhabricatorPeopleApplication.php
+index bf1e384b4d..28b0c6e497 100644
+--- a/src/applications/people/application/PhabricatorPeopleApplication.php
++++ b/src/applications/people/application/PhabricatorPeopleApplication.php
+@@ -81,6 +81,8 @@ final class PhabricatorPeopleApplication extends PhabricatorApplication {
+           'PhabricatorPeopleProfileRevisionsController',
+         'picture/(?P<id>[1-9]\d*)/' =>
+           'PhabricatorPeopleProfilePictureController',
++        'moods/(?P<id>[1-9]\d*)/' =>
++          'PhabricatorPeopleProfileMoodsController',
+         'manage/(?P<id>[1-9]\d*)/' =>
+           'PhabricatorPeopleProfileManageController',
+       ),
+diff --git a/src/applications/people/controller/PhabricatorPeopleProfileManageController.php b/src/applications/people/controller/PhabricatorPeopleProfileManageController.php
+index 20b3cf7cbe..c832bbfd9a 100644
+--- a/src/applications/people/controller/PhabricatorPeopleProfileManageController.php
++++ b/src/applications/people/controller/PhabricatorPeopleProfileManageController.php
+@@ -117,6 +117,14 @@ final class PhabricatorPeopleProfileManageController
+         ->setDisabled(!$can_edit)
+         ->setWorkflow(!$can_edit));
+ 
++    $curtain->addAction(
++      id(new PhabricatorActionView())
++        ->setIcon('fa-smile-o')
++        ->setName(pht('Edit Mood Pictures'))
++        ->setHref($this->getApplicationURI('moods/'.$id.'/'))
++        ->setDisabled(!$can_edit)
++        ->setWorkflow(!$can_edit));
++
+     $curtain->addAction(
+       id(new PhabricatorActionView())
+         ->setIcon('fa-wrench')
+diff --git a/src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php b/src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php
+new file mode 100644
+index 0000000000..8548b715bf
+--- /dev/null
++++ b/src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php
+@@ -0,0 +1,156 @@
++<?php
++
++/**
++ * Pictures of a user for moods (see PhabricatorUserMood): upload or remove
++ * one per mood. Same rights as the profile picture.
++ */
++final class PhabricatorPeopleProfileMoodsController
++  extends PhabricatorPeopleProfileController {
++
++  public function handleRequest(AphrontRequest $request) {
++    $viewer = $this->getViewer();
++    $user = id(new PhabricatorPeopleQuery())
++      ->setViewer($viewer)
++      ->withIDs(array($request->getURIData('id')))
++      ->needProfileImage(true)
++      ->requireCapabilities(
++        array(
++          PhabricatorPolicyCapability::CAN_VIEW,
++          PhabricatorPolicyCapability::CAN_EDIT,
++        ))
++      ->executeOne();
++    if (!$user) {
++      return new Aphront404Response();
++    }
++    $this->setUser($user);
++    $done_uri = '/p/'.$user->getUserName().'/';
++    $moods = PhabricatorUserMood::getMoods();
++
++    $rows = id(new PhabricatorUserMoodImage())->loadAllWhere(
++      'userPHID = %s',
++      $user->getPHID());
++    $rows = mpull($rows, null, 'getMood');
++
++    $xform = PhabricatorFileTransform::getTransformByKey(
++      PhabricatorFileThumbnailTransform::TRANSFORM_PROFILE);
++    $errors = array();
++
++    if ($request->isFormPost()) {
++      foreach ($moods as $key => $spec) {
++        $row = idx($rows, $key);
++        if ($request->getBool('remove_'.$key) && $row) {
++          $row->delete();
++          continue;
++        }
++        if (!$request->getFileExists('mood_'.$key)) {
++          continue;
++        }
++        $file = PhabricatorFile::newFromPHPUpload(
++          $_FILES['mood_'.$key],
++          array(
++            'authorPHID' => $viewer->getPHID(),
++            'canCDN' => true,
++          ));
++        if (!$file->isTransformableImage()) {
++          $errors[] = pht('%s: not an image this server can use.',
++            $spec['name']);
++          continue;
++        }
++        $xformed = $xform->getOrExecuteTransformExplicit($file);
++        $xformed->attachToObject($user->getPHID());
++        if (!$row) {
++          $row = id(new PhabricatorUserMoodImage())
++            ->setUserPHID($user->getPHID())
++            ->setMood($key);
++        }
++        $row->setFilePHID($xformed->getPHID())->save();
++      }
++      if (!$errors) {
++        return id(new AphrontRedirectResponse())->setURI($done_uri);
++      }
++    }
++
++    $files = array();
++    if ($rows) {
++      $files = id(new PhabricatorFileQuery())
++        ->setViewer($viewer)
++        ->withPHIDs(mpull($rows, 'getFilePHID'))
++        ->execute();
++      $files = mpull($files, null, 'getPHID');
++    }
++
++    $form = id(new AphrontFormView())
++      ->setUser($viewer)
++      ->setEncType('multipart/form-data')
++      ->appendRemarkupInstructions(pht(
++        'Pictures for moods are shown instead of the profile picture where '.
++        'an application asks for a mood (for example, a reviewer that is '.
++        'pleased with what it checked). Moods without a picture show the '.
++        'profile picture.'));
++    foreach ($moods as $key => $spec) {
++      $row = idx($rows, $key);
++      $file = $row ? idx($files, $row->getFilePHID()) : null;
++      $current = null;
++      if ($file) {
++        $current = array(
++          phutil_tag('img', array(
++            'src' => $file->getBestURI(),
++            'width' => 50,
++            'height' => 50,
++            'style' => 'border-radius: 3px; vertical-align: middle; '.
++              'margin-right: 8px;',
++          )),
++          phutil_tag('label', array(), array(
++            phutil_tag('input', array(
++              'type' => 'checkbox',
++              'name' => 'remove_'.$key,
++              'value' => '1',
++            )),
++            ' ',
++            pht('Remove'),
++          )),
++        );
++      }
++      $form->appendChild(
++        id(new AphrontFormFileControl())
++          ->setName('mood_'.$key)
++          ->setLabel($spec['name'])
++          ->setCaption(phutil_tag('span', array(), array(
++            $spec['description'],
++            ' (', phutil_tag('tt', array(), $key), ')',
++            $current ? phutil_tag('div', array('style' => 'margin-top: 4px;'),
++              $current) : null,
++          ))));
++    }
++    $form->appendChild(
++      id(new AphrontFormSubmitControl())
++        ->addCancelButton($done_uri)
++        ->setValue(pht('Save Mood Pictures')));
++
++    $title = pht('Edit Mood Pictures');
++    $box = id(new PHUIObjectBoxView())
++      ->setHeaderText($title)
++      ->setFormErrors($errors)
++      ->setBackground(PHUIObjectBoxView::BLUE_PROPERTY)
++      ->setForm($form);
++
++    $crumbs = $this->buildApplicationCrumbs();
++    $crumbs->addTextCrumb($title);
++    $crumbs->setBorder(true);
++
++    $view = id(new PHUITwoColumnView())
++      ->setHeader($this->buildProfileHeader())
++      ->addClass('project-view-home')
++      ->addClass('project-view-people-home')
++      ->setFooter($box);
++
++    return $this->newPage()
++      ->setTitle($title)
++      ->setCrumbs($crumbs)
++      ->setNavigation($this->newNavigation(
++        $user,
++        PhabricatorPeopleProfileMenuEngine::ITEM_MANAGE))
++      ->appendChild($view);
++  }
++
++}
+diff --git a/src/applications/people/mood/PhabricatorUserMood.php b/src/applications/people/mood/PhabricatorUserMood.php
+new file mode 100644
+index 0000000000..91970eec7d
+--- /dev/null
++++ b/src/applications/people/mood/PhabricatorUserMood.php
+@@ -0,0 +1,73 @@
++<?php
++
++/**
++ * A fixed set of moods a user (often a bot) may have a picture for, besides
++ * the profile picture. Applications pick a mood by key; without a picture
++ * for it, the profile picture shows. The keys are fixed and English so they
++ * mean the same everywhere; the names are translated.
++ */
++final class PhabricatorUserMood extends Phobject {
++
++  const HAPPY = 'happy';
++  const PLEASED = 'pleased';
++  const THINKING = 'thinking';
++  const BUSY = 'busy';
++  const GRUMPY = 'grumpy';
++  const WORRIED = 'worried';
++  const ANGRY = 'angry';
++  const SURPRISED = 'surprised';
++  const SLEEPING = 'sleeping';
++
++  /**
++   * @return map<string, map<string, string>> key => name, description
++   */
++  public static function getMoods() {
++    return array(
++      self::HAPPY => array(
++        'name' => pht('Happy'),
++        'description' => pht('Something worked out.'),
++      ),
++      self::PLEASED => array(
++        'name' => pht('Pleased'),
++        'description' => pht('Content, approving.'),
++      ),
++      self::THINKING => array(
++        'name' => pht('Thinking'),
++        'description' => pht('Still considering.'),
++      ),
++      self::BUSY => array(
++        'name' => pht('Busy'),
++        'description' => pht('At work right now.'),
++      ),
++      self::GRUMPY => array(
++        'name' => pht('Grumpy'),
++        'description' => pht('Not satisfied.'),
++      ),
++      self::WORRIED => array(
++        'name' => pht('Worried'),
++        'description' => pht('Something is wrong.'),
++      ),
++      self::ANGRY => array(
++        'name' => pht('Angry'),
++        'description' => pht('A serious problem.'),
++      ),
++      self::SURPRISED => array(
++        'name' => pht('Surprised'),
++        'description' => pht('Did not expect that.'),
++      ),
++      self::SLEEPING => array(
++        'name' => pht('Sleeping'),
++        'description' => pht('Inactive or away.'),
++      ),
++    );
++  }
++
++  public static function isValidMood($key) {
++    return isset(self::getMoods()[$key]);
++  }
++
++  public static function getMoodName($key) {
++    return idx(idx(self::getMoods(), $key, array()), 'name', $key);
++  }
++
++}
+diff --git a/src/applications/people/mood/PhabricatorUserMoodImage.php b/src/applications/people/mood/PhabricatorUserMoodImage.php
+new file mode 100644
+index 0000000000..ed078f8874
+--- /dev/null
++++ b/src/applications/people/mood/PhabricatorUserMoodImage.php
+@@ -0,0 +1,76 @@
++<?php
++
++/**
++ * The picture of a user for one mood (see PhabricatorUserMood).
++ */
++final class PhabricatorUserMoodImage extends PhabricatorUserDAO {
++
++  protected $userPHID;
++  protected $mood;
++  protected $filePHID;
++
++  protected function getConfiguration() {
++    return array(
++      self::CONFIG_COLUMN_SCHEMA => array(
++        'mood' => 'text32',
++      ),
++      self::CONFIG_KEY_SCHEMA => array(
++        'key_user' => array(
++          'columns' => array('userPHID', 'mood'),
++          'unique' => true,
++        ),
++      ),
++    ) + parent::getConfiguration();
++  }
++
++  public function getTableName() {
++    return 'user_moodimage';
++  }
++
++  /**
++   * Picture URIs of the users for a mood; users without one get their
++   * profile picture.
++   *
++   * @param PhabricatorUser $viewer Who looks.
++   * @param list<string> $user_phids Users.
++   * @param string $mood A key of PhabricatorUserMood.
++   * @return map<string, string> User PHID => picture URI.
++   */
++  public static function loadImageURIs(
++    PhabricatorUser $viewer,
++    array $user_phids,
++    $mood) {
++    $out = array();
++    if (!$user_phids) {
++      return $out;
++    }
++    if (PhabricatorUserMood::isValidMood($mood)) {
++      $rows = id(new self())->loadAllWhere(
++        'userPHID IN (%Ls) AND mood = %s',
++        $user_phids,
++        $mood);
++      if ($rows) {
++        $files = id(new PhabricatorFileQuery())
++          ->setViewer($viewer)
++          ->withPHIDs(mpull($rows, 'getFilePHID'))
++          ->execute();
++        $files = mpull($files, null, 'getPHID');
++        foreach ($rows as $row) {
++          $file = idx($files, $row->getFilePHID());
++          if ($file) {
++            $out[$row->getUserPHID()] = $file->getBestURI();
++          }
++        }
++      }
++    }
++    $missing = array_diff($user_phids, array_keys($out));
++    if ($missing) {
++      $handles = $viewer->loadHandles($missing);
++      foreach ($missing as $phid) {
++        $out[$phid] = $handles[$phid]->getImageURI();
++      }
++    }
++    return $out;
++  }
++
++}
+-- 
+2.47.3
+

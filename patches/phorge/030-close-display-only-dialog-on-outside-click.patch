@@ -1,0 +1,134 @@
+From 4b716d0282d7a3074e5018b964e713fc5f18ae8c Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Tue, 1 Dec 2026 13:37:54 +0100
+Subject: [PATCH] Workflow: a click beside a display-only dialog closes it
+
+Like escape, but only for dialogs without fields to fill in, so nothing
+typed is lost by a stray click.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ resources/celerity/map.php                    | 28 ++++++-------
+ .../rsrc/externals/javelin/lib/Workflow.js    | 39 +++++++++++++++++++
+ 2 files changed, 53 insertions(+), 14 deletions(-)
+
+diff --git a/resources/celerity/map.php b/resources/celerity/map.php
+index 9cb65801d9..f71d038da5 100644
+--- a/resources/celerity/map.php
++++ b/resources/celerity/map.php
+@@ -10,7 +10,7 @@ return array(
+     'conpherence.pkg.css' => '7ee12c0b',
+     'conpherence.pkg.js' => 'b9c54e6f',
+     'core.pkg.css' => '179690d0',
+-    'core.pkg.js' => '206377d7',
++    'core.pkg.js' => 'ff46057b',
+     'dark-console.pkg.js' => 'fc078065',
+     'differential.pkg.css' => '3b62b212',
+     'differential.pkg.js' => '69da62a0',
+@@ -228,7 +228,7 @@ return array(
+     'rsrc/externals/javelin/lib/URI.js' => 'ffd5b223',
+     'rsrc/externals/javelin/lib/Vector.js' => 'fa19686f',
+     'rsrc/externals/javelin/lib/WebSocket.js' => 'd9979d19',
+-    'rsrc/externals/javelin/lib/Workflow.js' => '4fd077c9',
++    'rsrc/externals/javelin/lib/Workflow.js' => '411f00f1',
+     'rsrc/externals/javelin/lib/__tests__/Cookie.js' => 'ca686f71',
+     'rsrc/externals/javelin/lib/__tests__/DOM.js' => '4566e249',
+     'rsrc/externals/javelin/lib/__tests__/JSON.js' => '710377ae',
+@@ -682,7 +682,7 @@ return array(
+     'javelin-workboard-header' => '5a59fb82',
+     'javelin-workboard-header-template' => '02a2c910',
+     'javelin-workboard-order-template' => 'f9d95e77',
+-    'javelin-workflow' => '4fd077c9',
++    'javelin-workflow' => '411f00f1',
+     'maniphest-report-css' => '3d53188b',
+     'maniphest-task-summary-css' => '2d15ee9c',
+     'multirow-row-manager' => '037c04be',
+@@ -1183,6 +1183,17 @@ return array(
+       'phabricator-keyboard-shortcut',
+       'phabricator-phtize',
+     ),
++    '411f00f1' => array(
++      'javelin-stratcom',
++      'javelin-request',
++      'javelin-dom',
++      'javelin-vector',
++      'javelin-install',
++      'javelin-util',
++      'javelin-mask',
++      'javelin-uri',
++      'javelin-routable',
++    ),
+     '4321459b' => array(
+       'javelin-behavior',
+       'javelin-uri',
+@@ -1299,17 +1310,6 @@ return array(
+       'phuix-dropdown-menu',
+       'phuix-icon-view',
+     ),
+-    '4fd077c9' => array(
+-      'javelin-stratcom',
+-      'javelin-request',
+-      'javelin-dom',
+-      'javelin-vector',
+-      'javelin-install',
+-      'javelin-util',
+-      'javelin-mask',
+-      'javelin-uri',
+-      'javelin-routable',
+-    ),
+     '506aa3f4' => array(
+       'javelin-behavior',
+       'javelin-stratcom',
+diff --git a/webroot/rsrc/externals/javelin/lib/Workflow.js b/webroot/rsrc/externals/javelin/lib/Workflow.js
+index 4714e70f10..4ab2189655 100644
+--- a/webroot/rsrc/externals/javelin/lib/Workflow.js
++++ b/webroot/rsrc/externals/javelin/lib/Workflow.js
+@@ -579,6 +579,45 @@ JX.install('Workflow', {
+ 
+     JX.Stratcom.listen('keydown', null, close_dialog_when_user_presses_escape);
+ 
++    // A click beside a dialog closes it, like escape, but only a dialog
++    // that only shows something: one with fields to fill in stays, so
++    // nothing typed is lost by a stray click.
++    function close_display_dialog_on_click_outside(e) {
++      var active = JX.Workflow._getActiveWorkflow();
++      if (!active || !active._root) {
++        return;
++      }
++      var target = e.getTarget();
++      var dialogs = JX.DOM.scry(active._root, 'form', 'jx-dialog');
++      if (!dialogs.length || dialogs[0].contains(target)) {
++        return;
++      }
++      if (!document.body.contains(target)) {
++        return;
++      }
++      var fields = JX.DOM.scry(dialogs[0], 'textarea')
++        .concat(JX.DOM.scry(dialogs[0], 'select'));
++      var inputs = JX.DOM.scry(dialogs[0], 'input');
++      for (var ii = 0; ii < inputs.length; ii++) {
++        if (inputs[ii].type != 'hidden') {
++          fields.push(inputs[ii]);
++        }
++      }
++      if (fields.length) {
++        return;
++      }
++      var buttons = JX.DOM.scry(active._root, 'a', 'jx-workflow-button');
++      for (var jj = 0; jj < buttons.length; jj++) {
++        if (buttons[jj].name == '__cancel__') {
++          JX.Workflow._pop();
++          e.prevent();
++          return;
++        }
++      }
++    }
++
++    JX.Stratcom.listen('click', null, close_display_dialog_on_click_outside);
++
+     JX.Stratcom.listen('mousemove', null, JX.Workflow._onmousemove);
+     JX.Stratcom.listen('mouseup', null, JX.Workflow._onmouseup);
+ 
+-- 
+2.47.3
+

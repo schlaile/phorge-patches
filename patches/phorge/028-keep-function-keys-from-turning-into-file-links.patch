@@ -1,0 +1,126 @@
+From 85254bc05e8b70a2228e51e39f4b48ef8a64a041 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Mon, 30 Nov 2026 19:38:14 +0100
+Subject: [PATCH] Keep function keys F1 to F24 from turning into file links
+
+Plain references now have their own ID pattern, which a rule can narrow
+when short names collide with ordinary words. Files use it to leave F1
+to F24 as text; {F3} still embeds the file.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/__phutil_library_map__.php                |  2 ++
+ .../PhabricatorEmbedFileRemarkupRule.php      |  8 +++++
+ ...abricatorEmbedFileRemarkupRuleTestCase.php | 29 +++++++++++++++++++
+ .../rule/PhabricatorObjectRemarkupRule.php    | 13 ++++++++-
+ 4 files changed, 51 insertions(+), 1 deletion(-)
+ create mode 100644 src/applications/files/markup/__tests__/PhabricatorEmbedFileRemarkupRuleTestCase.php
+
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index 9e4e582e40..763163c092 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -3331,6 +3331,7 @@ phutil_register_library_map(array(
+     'PhabricatorEmailVarySubjectsSetting' => 'applications/settings/setting/PhabricatorEmailVarySubjectsSetting.php',
+     'PhabricatorEmailVerificationController' => 'applications/auth/controller/PhabricatorEmailVerificationController.php',
+     'PhabricatorEmbedFileRemarkupRule' => 'applications/files/markup/PhabricatorEmbedFileRemarkupRule.php',
++    'PhabricatorEmbedFileRemarkupRuleTestCase' => 'applications/files/markup/__tests__/PhabricatorEmbedFileRemarkupRuleTestCase.php',
+     'PhabricatorEmojiDatasource' => 'applications/macro/typeahead/PhabricatorEmojiDatasource.php',
+     'PhabricatorEmojiRemarkupRule' => 'applications/macro/markup/PhabricatorEmojiRemarkupRule.php',
+     'PhabricatorEmptyQueryException' => 'infrastructure/query/exception/PhabricatorEmptyQueryException.php',
+@@ -9659,6 +9660,7 @@ phutil_register_library_map(array(
+     'PhabricatorEmailVarySubjectsSetting' => 'PhabricatorSelectSetting',
+     'PhabricatorEmailVerificationController' => 'PhabricatorAuthController',
+     'PhabricatorEmbedFileRemarkupRule' => 'PhabricatorObjectRemarkupRule',
++    'PhabricatorEmbedFileRemarkupRuleTestCase' => 'PhabricatorTestCase',
+     'PhabricatorEmojiDatasource' => 'PhabricatorTypeaheadDatasource',
+     'PhabricatorEmojiRemarkupRule' => 'PhutilRemarkupRule',
+     'PhabricatorEmptyQueryException' => 'Exception',
+diff --git a/src/applications/files/markup/PhabricatorEmbedFileRemarkupRule.php b/src/applications/files/markup/PhabricatorEmbedFileRemarkupRule.php
+index 95b20fd7b8..6821408603 100644
+--- a/src/applications/files/markup/PhabricatorEmbedFileRemarkupRule.php
++++ b/src/applications/files/markup/PhabricatorEmbedFileRemarkupRule.php
+@@ -11,6 +11,14 @@ final class PhabricatorEmbedFileRemarkupRule
+     return 'F';
+   }
+ 
++  /**
++   * "F1" to "F24" are function keys far more often than files, so plain
++   * references to them stay text. "{F3}" still embeds the file.
++   */
++  protected function getObjectReferenceIDPattern() {
++    return '(?:2[5-9]|[3-9]\d|[1-9]\d{2,})';
++  }
++
+   /**
+    * @array<PhabricatorFile>
+    */
+diff --git a/src/applications/files/markup/__tests__/PhabricatorEmbedFileRemarkupRuleTestCase.php b/src/applications/files/markup/__tests__/PhabricatorEmbedFileRemarkupRuleTestCase.php
+new file mode 100644
+index 0000000000..69538463d5
+--- /dev/null
++++ b/src/applications/files/markup/__tests__/PhabricatorEmbedFileRemarkupRuleTestCase.php
+@@ -0,0 +1,29 @@
++<?php
++
++final class PhabricatorEmbedFileRemarkupRuleTestCase
++  extends PhabricatorTestCase {
++
++  public function testFunctionKeysAreNotFileReferences() {
++    $cases = array(
++      'Press F1 or F12 to continue.' => array(array(), array()),
++      'F24 is the last function key.' => array(array(), array()),
++      'See F25 and F100.' => array(array(), array('25', '100')),
++      'Embed {F3} explicitly.' => array(array('3'), array()),
++      'Embed {F3, size=full} with options.' => array(array('3'), array()),
++      // Extraction runs both patterns over the raw text; when rendering, the
++      // embed is replaced first and the plain reference never sees it.
++      '{F1234}' => array(array('1234'), array('1234')),
++    );
++
++    foreach ($cases as $input => $expect) {
++      $rule = new PhabricatorEmbedFileRemarkupRule();
++      $matches = $rule->extractReferences($input);
++      $actual = array(
++        ipull($matches['embed'], 'id'),
++        ipull($matches['ref'], 'id'),
++      );
++      $this->assertEqual($expect, $actual, $input);
++    }
++  }
++
++}
+diff --git a/src/infrastructure/markup/rule/PhabricatorObjectRemarkupRule.php b/src/infrastructure/markup/rule/PhabricatorObjectRemarkupRule.php
+index f37cf8d0a9..8b2b7da2fc 100644
+--- a/src/infrastructure/markup/rule/PhabricatorObjectRemarkupRule.php
++++ b/src/infrastructure/markup/rule/PhabricatorObjectRemarkupRule.php
+@@ -27,6 +27,17 @@ abstract class PhabricatorObjectRemarkupRule extends PhutilRemarkupRule {
+     return '[1-9]\d*';
+   }
+ 
++  /**
++   * Pattern for IDs in plain references like "F3", as opposed to embeds like
++   * "{F3}". Rules can narrow it when short names collide with ordinary words,
++   * such as function keys; the embed syntax still reaches every object.
++   *
++   * @return string Regex which defines a valid object ID in a plain reference
++   */
++  protected function getObjectReferenceIDPattern() {
++    return $this->getObjectIDPattern();
++  }
++
+   protected function shouldMarkupObject(array $params) {
+     return true;
+   }
+@@ -257,7 +268,7 @@ abstract class PhabricatorObjectRemarkupRule extends PhutilRemarkupRule {
+       $prefix = $this->getObjectNamePrefix();
+       $prefix = preg_quote($prefix);
+ 
+-      $id = $this->getObjectIDPattern();
++      $id = $this->getObjectReferenceIDPattern();
+ 
+       // If the prefix starts with a word character (like "D"), we want to
+       // require a word boundary so that we don't match "XD1" as "D1". If the
+-- 
+2.47.3
+

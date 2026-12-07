@@ -1,0 +1,52 @@
+From babbab3a99c786be9fc2c056f9b11d379d5214ce Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Tue, 1 Dec 2026 13:37:54 +0100
+Subject: [PATCH] German: "Done" as "Fertig"; inline comments keep "Erledigt"
+
+"Done" mostly labels the button that closes a dialog or confirms a
+form, where "Erledigt" reads like a task state. The state of an inline
+comment gets its own key ("Done (inline comment)", "Done" in English)
+so it stays "Erledigt".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../diff/view/PHUIDiffInlineCommentDetailView.php             | 4 ++--
+ .../translation/PhabricatorUSEnglishTranslation.php           | 3 +++
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php b/src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php
+index 2f1fa03044..31dfb6f64c 100644
+--- a/src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php
++++ b/src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php
+@@ -314,12 +314,12 @@ final class PHUIDiffInlineCommentDetailView
+           ),
+           array(
+             $done_input,
+-            pht('Done'),
++            pht('Done (inline comment)'),
+           ));
+       } else {
+         if ($is_done) {
+           $icon = id(new PHUIIconView())->setIcon('fa-check sky msr');
+-          $label = pht('Done');
++          $label = pht('Done (inline comment)');
+           $class = 'button-done';
+         } else {
+           $icon = null;
+diff --git a/src/infrastructure/internationalization/translation/PhabricatorUSEnglishTranslation.php b/src/infrastructure/internationalization/translation/PhabricatorUSEnglishTranslation.php
+index ba370de4b0..3f39aba033 100644
+--- a/src/infrastructure/internationalization/translation/PhabricatorUSEnglishTranslation.php
++++ b/src/infrastructure/internationalization/translation/PhabricatorUSEnglishTranslation.php
+@@ -9,6 +9,9 @@ final class PhabricatorUSEnglishTranslation
+ 
+   protected function getTranslations() {
+     return array(
++      // A separate key so translations can tell the state of an inline
++      // comment ("done") from the "Done" button closing a dialog.
++      'Done (inline comment)' => 'Done',
+       'These %d configuration value(s) are related:' => array(
+         'This configuration value is related:',
+         'These configuration values are related:',
+-- 
+2.47.3
+

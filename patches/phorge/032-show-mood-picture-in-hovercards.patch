@@ -1,0 +1,280 @@
+From 20b7c3f039c97e995ccdcbd54c8445970abd142c Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Tue, 1 Dec 2026 15:32:54 +0100
+Subject: [PATCH] Hovercards: show a user's picture for a mood
+
+A hovercard spec may name a mood (PhabricatorUserMood); the card of a
+user then shows the picture for that mood, else the profile picture, so
+the card matches the picture it was opened from.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ resources/celerity/map.php                    | 38 +++++++++----------
+ .../PeopleHovercardEngineExtension.php        |  3 +-
+ .../people/view/PhabricatorUserCardView.php   | 15 +++++++-
+ .../PhabricatorSearchHovercardController.php  | 12 ++++++
+ src/view/phui/PHUIHovercardView.php           | 19 +++++++++-
+ webroot/rsrc/js/core/Hovercard.js             |  1 +
+ webroot/rsrc/js/core/HovercardList.js         |  9 +++--
+ 7 files changed, 71 insertions(+), 26 deletions(-)
+
+diff --git a/resources/celerity/map.php b/resources/celerity/map.php
+index f71d038da5..08cfce83c2 100644
+--- a/resources/celerity/map.php
++++ b/resources/celerity/map.php
+@@ -10,7 +10,7 @@ return array(
+     'conpherence.pkg.css' => '7ee12c0b',
+     'conpherence.pkg.js' => 'b9c54e6f',
+     'core.pkg.css' => '179690d0',
+-    'core.pkg.js' => 'ff46057b',
++    'core.pkg.js' => 'c3399642',
+     'dark-console.pkg.js' => 'fc078065',
+     'differential.pkg.css' => '3b62b212',
+     'differential.pkg.js' => '69da62a0',
+@@ -384,8 +384,8 @@ return array(
+     'rsrc/js/core/DraggableList.js' => '0092408f',
+     'rsrc/js/core/Favicon.js' => '6be35145',
+     'rsrc/js/core/FileUpload.js' => 'bcb07115',
+-    'rsrc/js/core/Hovercard.js' => 'b4afcd89',
+-    'rsrc/js/core/HovercardList.js' => 'c5a9b42b',
++    'rsrc/js/core/Hovercard.js' => 'ac0bf58f',
++    'rsrc/js/core/HovercardList.js' => '71b0aef4',
+     'rsrc/js/core/KeyboardShortcut.js' => 'beca9a7a',
+     'rsrc/js/core/KeyboardShortcutManager.js' => '4c65e1f0',
+     'rsrc/js/core/MultirowRowManager.js' => '037c04be',
+@@ -769,8 +769,8 @@ return array(
+     'phui-formation-view-css' => 'b172a0b3',
+     'phui-head-thing-view-css' => 'd7f293df',
+     'phui-header-view-css' => 'e644045b',
+-    'phui-hovercard' => 'b4afcd89',
+-    'phui-hovercard-list' => 'c5a9b42b',
++    'phui-hovercard' => 'ac0bf58f',
++    'phui-hovercard-list' => '71b0aef4',
+     'phui-hovercard-view-css' => '7ffb4e0c',
+     'phui-icon-set-selector-css' => '19e0253b',
+     'phui-icon-view-css' => 'e790b94e',
+@@ -1468,6 +1468,16 @@ return array(
+       'javelin-util',
+       'javelin-vector',
+     ),
++    '71b0aef4' => array(
++      'javelin-install',
++      'javelin-dom',
++      'javelin-vector',
++      'javelin-request',
++      'javelin-uri',
++      'javelin-util',
++      'javelin-json',
++      'phui-hovercard',
++    ),
+     '74885a80' => array(
+       'javelin-stratcom',
+       'javelin-install',
+@@ -1839,6 +1849,10 @@ return array(
+       'javelin-vector',
+       'phabricator-keyboard-shortcut',
+     ),
++    'ac0bf58f' => array(
++      'javelin-install',
++      'javelin-dom',
++    ),
+     'adb0a739' => array(
+       'javelin-behavior',
+       'javelin-dom',
+@@ -1876,10 +1890,6 @@ return array(
+       'phabricator-darklog',
+       'phabricator-darkmessage',
+     ),
+-    'b4afcd89' => array(
+-      'javelin-install',
+-      'javelin-dom',
+-    ),
+     'b517bfa0' => array(
+       'phui-oi-list-view-css',
+     ),
+@@ -1985,16 +1995,6 @@ return array(
+       'javelin-stratcom',
+       'javelin-dom',
+     ),
+-    'c5a9b42b' => array(
+-      'javelin-install',
+-      'javelin-dom',
+-      'javelin-vector',
+-      'javelin-request',
+-      'javelin-uri',
+-      'javelin-util',
+-      'javelin-json',
+-      'phui-hovercard',
+-    ),
+     'c60fb44a' => array(
+       'javelin-behavior',
+       'javelin-stratcom',
+diff --git a/src/applications/people/engineextension/PeopleHovercardEngineExtension.php b/src/applications/people/engineextension/PeopleHovercardEngineExtension.php
+index 083a5f0ed1..27edfeade7 100644
+--- a/src/applications/people/engineextension/PeopleHovercardEngineExtension.php
++++ b/src/applications/people/engineextension/PeopleHovercardEngineExtension.php
+@@ -52,7 +52,8 @@ final class PeopleHovercardEngineExtension
+     $user_card = id(new PhabricatorUserCardView())
+       ->setProfile($user)
+       ->setViewer($viewer)
+-      ->setIsExiled($is_exiled);
++      ->setIsExiled($is_exiled)
++      ->setImageURI($hovercard->getImageURI());
+ 
+     $hovercard->appendChild($user_card);
+   }
+diff --git a/src/applications/people/view/PhabricatorUserCardView.php b/src/applications/people/view/PhabricatorUserCardView.php
+index e0b0f2554e..a0299d3e5c 100644
+--- a/src/applications/people/view/PhabricatorUserCardView.php
++++ b/src/applications/people/view/PhabricatorUserCardView.php
+@@ -43,6 +43,17 @@ final class PhabricatorUserCardView extends AphrontTagView {
+     );
+   }
+ 
++  private $imageURI;
++
++  /**
++   * Show this picture instead of the profile picture (for example, the
++   * picture for a mood, see PhabricatorUserMood).
++   */
++  public function setImageURI($image_uri) {
++    $this->imageURI = $image_uri;
++    return $this;
++  }
++
+   public function setIsExiled($is_exiled) {
+     $this->isExiled = $is_exiled;
+     return $this;
+@@ -56,7 +67,9 @@ final class PhabricatorUserCardView extends AphrontTagView {
+ 
+     $user = $this->profile;
+     $profile = $user->loadUserProfile();
+-    $picture = $user->getProfileImageURI();
++    $picture = $this->imageURI
++      ? $this->imageURI
++      : $user->getProfileImageURI();
+     $viewer = $this->viewer;
+ 
+     require_celerity_resource('project-card-view-css');
+diff --git a/src/applications/search/controller/PhabricatorSearchHovercardController.php b/src/applications/search/controller/PhabricatorSearchHovercardController.php
+index b33994ba0f..8509d56394 100644
+--- a/src/applications/search/controller/PhabricatorSearchHovercardController.php
++++ b/src/applications/search/controller/PhabricatorSearchHovercardController.php
+@@ -141,6 +141,18 @@ final class PhabricatorSearchHovercardController
+         }
+       }
+ 
++      // A user's picture for a mood, where the card asks for one.
++      $mood = idx($card, 'mood');
++      if (is_string($mood) && PhabricatorUserMood::isValidMood($mood) &&
++          ($object instanceof PhabricatorUser)) {
++        $hovercard->setImageURI(idx(
++          PhabricatorUserMoodImage::loadImageURIs(
++            $viewer,
++            array($object_phid),
++            $mood),
++          $object_phid));
++      }
++
+       if ($object) {
+         $hovercard->setObject($object);
+ 
+diff --git a/src/view/phui/PHUIHovercardView.php b/src/view/phui/PHUIHovercardView.php
+index 6b85364ceb..1cdfd970a3 100644
+--- a/src/view/phui/PHUIHovercardView.php
++++ b/src/view/phui/PHUIHovercardView.php
+@@ -19,12 +19,26 @@ final class PHUIHovercardView extends AphrontTagView {
+   private $actions = array();
+   private $badges = array();
+   private $isExiled;
++  private $imageURI;
+ 
+   public function setObjectHandle(PhabricatorObjectHandle $handle) {
+     $this->handle = $handle;
+     return $this;
+   }
+ 
++  /**
++   * Show this picture instead of the handle's (for example, a user's
++   * picture for a mood, see PhabricatorUserMood).
++   */
++  public function setImageURI($image_uri) {
++    $this->imageURI = $image_uri;
++    return $this;
++  }
++
++  public function getImageURI() {
++    return $this->imageURI;
++  }
++
+   public function setObject($object) {
+     $this->object = $object;
+     return $this;
+@@ -155,7 +169,8 @@ final class PHUIHovercardView extends AphrontTagView {
+         $badges);
+     }
+ 
+-    if ($handle->getImageURI()) {
++    $image_uri = $this->imageURI ? $this->imageURI : $handle->getImageURI();
++    if ($image_uri) {
+       // Probably a user, we don't need to assume something else
+       // "Prepend" the image by appending $body
+       $body = phutil_tag(
+@@ -167,7 +182,7 @@ final class PHUIHovercardView extends AphrontTagView {
+           'div',
+           array(
+             'class' => 'profile-header-picture-frame',
+-            'style' => 'background-image: url('.$handle->getImageURI().');',
++            'style' => 'background-image: url('.$image_uri.');',
+           ),
+           ''))
+       ->appendHTML(
+diff --git a/webroot/rsrc/js/core/Hovercard.js b/webroot/rsrc/js/core/Hovercard.js
+index dfff1c8802..3fb532a830 100644
+--- a/webroot/rsrc/js/core/Hovercard.js
++++ b/webroot/rsrc/js/core/Hovercard.js
+@@ -14,6 +14,7 @@ JX.install('Hovercard', {
+     hovercardKey: null,
+     objectPHID: null,
+     contextPHID: null,
++    mood: null,
+     isLoading: false,
+     isLoaded: false,
+     content: null
+diff --git a/webroot/rsrc/js/core/HovercardList.js b/webroot/rsrc/js/core/HovercardList.js
+index 7d41c2f3c9..149ba4ed47 100644
+--- a/webroot/rsrc/js/core/HovercardList.js
++++ b/webroot/rsrc/js/core/HovercardList.js
+@@ -37,7 +37,8 @@ JX.install('HovercardList', {
+         var card = new JX.Hovercard()
+           .setHovercardKey(hovercard_key)
+           .setObjectPHID(spec.objectPHID)
+-          .setContextPHID(spec.contextPHID || null);
++          .setContextPHID(spec.contextPHID || null)
++          .setMood(spec.mood || null);
+ 
+         this._cards[hovercard_key] = card;
+       }
+@@ -84,7 +85,8 @@ JX.install('HovercardList', {
+     _newHovercardKey: function(spec) {
+       var parts = [
+         spec.objectPHID,
+-        spec.contextPHID
++        spec.contextPHID,
++        spec.mood
+       ];
+ 
+       return parts.join('/');
+@@ -93,7 +95,8 @@ JX.install('HovercardList', {
+     _newCardRequest: function(card) {
+       return {
+         objectPHID: card.getObjectPHID(),
+-        contextPHID: card.getContextPHID()
++        contextPHID: card.getContextPHID(),
++        mood: card.getMood()
+       };
+     },
+ 
+-- 
+2.47.3
+

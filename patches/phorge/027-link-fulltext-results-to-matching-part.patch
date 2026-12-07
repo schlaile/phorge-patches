@@ -1,0 +1,146 @@
+From 16a83431da99bb388c315bb49f9a50b30e7eea58 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 28 Nov 2026 11:16:11 +0100
+Subject: [PATCH] Let PHID types link fulltext results to the matching part
+
+Summary:
+Global search results always link to the handle URI, so a match far down a
+long object (many comments, many parts) lands at its top, and the target page
+cannot tell what was searched for: the query is not passed on and Phorge sends
+no referrer.
+
+Add PhabricatorPHIDType::getFulltextResultURI(), which receives the handle and
+the raw fulltext query and may return a URI that leads to the matching part
+(for example, with the query as a parameter). The default returns null and
+keeps the handle URI, so nothing changes for existing types.
+
+Test Plan:
+Implemented the method for a PHID type of an extension to return the object
+URI with the query as a parameter; global search results for that type linked
+there, results of other types kept their URIs, and a search without fulltext
+query left all links unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../phid/type/PhabricatorPHIDType.php         | 20 ++++++++++
+ ...abricatorSearchApplicationSearchEngine.php |  1 +
+ .../view/PhabricatorSearchResultView.php      | 39 ++++++++++++++++++-
+ 3 files changed, 59 insertions(+), 1 deletion(-)
+
+diff --git a/src/applications/phid/type/PhabricatorPHIDType.php b/src/applications/phid/type/PhabricatorPHIDType.php
+index aedcce1f11..85d1f75a9c 100644
+--- a/src/applications/phid/type/PhabricatorPHIDType.php
++++ b/src/applications/phid/type/PhabricatorPHIDType.php
+@@ -125,6 +125,26 @@ abstract class PhabricatorPHIDType extends Phobject {
+     array $handles,
+     array $objects);
+ 
++  /**
++   * Get the URI a fulltext search result for an object of this type links
++   * to.
++   *
++   * By default, results link to the handle URI. Types with long objects,
++   * where a match may be far down the page, can return a URI that passes the
++   * query on to a page which leads to the matching part instead.
++   *
++   * @param PhabricatorObjectHandle $handle Handle of the result.
++   * @param string                  $query  The fulltext query, as the user
++   *   entered it.
++   * @return string|null URI, or null to use the handle URI.
++   */
++  public function getFulltextResultURI(
++    PhabricatorObjectHandle $handle,
++    $query) {
++
++    return null;
++  }
++
+   /**
+    * Check whether a named object is of this PHID type
+    * @param string $name Object name
+diff --git a/src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php b/src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php
+index 5b4fb21943..6c17177cfe 100644
+--- a/src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php
++++ b/src/applications/search/query/PhabricatorSearchApplicationSearchEngine.php
+@@ -269,6 +269,7 @@ final class PhabricatorSearchApplicationSearchEngine
+         $view = id(new PhabricatorSearchResultView())
+           ->setHandle($handle)
+           ->setTokens($fulltext_tokens)
++          ->setQuery($query->getParameter('query'))
+           ->render();
+         $list->addItem($view);
+       }
+diff --git a/src/applications/search/view/PhabricatorSearchResultView.php b/src/applications/search/view/PhabricatorSearchResultView.php
+index 3a6f40a26a..51f8db66f9 100644
+--- a/src/applications/search/view/PhabricatorSearchResultView.php
++++ b/src/applications/search/view/PhabricatorSearchResultView.php
+@@ -4,6 +4,7 @@ final class PhabricatorSearchResultView extends AphrontView {
+ 
+   private $handle;
+   private $tokens;
++  private $query;
+ 
+   public function setHandle(PhabricatorObjectHandle $handle) {
+     $this->handle = $handle;
+@@ -20,6 +21,15 @@ final class PhabricatorSearchResultView extends AphrontView {
+     return $this;
+   }
+ 
++  /**
++   * @param string|null $query The fulltext query, as the user entered it.
++   * @return $this
++   */
++  public function setQuery($query) {
++    $this->query = $query;
++    return $this;
++  }
++
+   /**
+    * Render a search result item
+    *
+@@ -41,7 +51,7 @@ final class PhabricatorSearchResultView extends AphrontView {
+     $item = id(new PHUIObjectItemView())
+       ->setHeader($title)
+       ->setTitleText($raw_title)
+-      ->setHref($handle->getURI())
++      ->setHref($this->getResultURI($handle))
+       ->setImageURI($handle->getImageURI())
+       ->addAttribute($type_name);
+ 
+@@ -54,6 +64,33 @@ final class PhabricatorSearchResultView extends AphrontView {
+   }
+ 
+ 
++  /**
++   * Let the PHID type link to the part of the object that matched, if it
++   * can.
++   *
++   * @param PhabricatorObjectHandle $handle
++   * @return string
++   */
++  private function getResultURI(PhabricatorObjectHandle $handle) {
++    $uri = $handle->getURI();
++    if (!phutil_nonempty_string($this->query)) {
++      return $uri;
++    }
++
++    $types = PhabricatorPHIDType::getTypes(array($handle->getType()));
++    $type = idx($types, $handle->getType());
++    if (!$type) {
++      return $uri;
++    }
++
++    $result_uri = $type->getFulltextResultURI($handle, $this->query);
++    if ($result_uri === null) {
++      return $uri;
++    }
++
++    return (string)$result_uri;
++  }
++
+   /**
+    * Find the words which are part of the query string, and bold them in a
+    * result string. This makes it easier for users to see why a result
+-- 
+2.47.3
+
