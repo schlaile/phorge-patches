@@ -634,3 +634,16 @@ Verification (develop, throwaway clone): non-administrator rejected,
 administrator asked for MFA, empty name rejected with
 `user.require-real-name`, 129 characters rejected, 128 accepted; library
 map and i18n unit tests pass.
+
+### `035-expose-user-blurb-in-user-search.patch`
+
+`user.search` returned username, real name and roles, but not the profile
+blurb ("what this person does"). Clients that pick people by their duties
+(here: a bot assigning unowned tasks to whoever fits) need it. Adds the
+blurb as `fields.blurb` (string, may be empty); it is visible on the
+profile to the same viewers already. One profile load per user returned.
+
+Upstream candidate: yes (no local assumptions).
+
+Verification (local test instance): `user.search` lists `blurb` for users
+with and without a blurb.
