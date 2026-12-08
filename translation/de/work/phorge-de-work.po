@@ -72350,6 +72350,58 @@ msgstr "Inaktiv oder abwesend."
 msgid "Done (inline comment)"
 msgstr "Erledigt"
 
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:163
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:27
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:78
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:86
+msgid "Change Real Name"
+msgstr "Vollen Namen ändern"
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:30
+msgid ""
+"You can not change the real name of other users because you are not an "
+"administrator. You can change your own real name by editing your profile."
+msgstr ""
+"Du kannst den vollen Namen anderer Benutzer nicht ändern, weil du kein "
+"Administrator bist. Deinen eigenen vollen Namen änderst du über \"Profil "
+"bearbeiten\"."
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:69
+msgid "Old Real Name"
+msgstr "Alter voller Name"
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:73
+msgid "New Real Name"
+msgstr "Neuer voller Name"
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:82
+msgid ""
+"Use this to correct the real name of a user, for example after a typo when "
+"the account was created. The change is recorded in the account history."
+msgstr ""
+"Hier korrigierst du den vollen Namen eines Benutzers, etwa nach einem "
+"Tippfehler beim Anlegen des Kontos. Die Änderung wird im Verlauf des Kontos "
+"festgehalten."
+
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:30
+#, php-format
+msgid "%s changed the real name of this user from %s to %s."
+msgstr "%s hat den vollen Namen dieses Benutzers von %s in %s geändert."
+
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:38
+#, php-format
+msgid "%s changed the real name of %s from %s to %s."
+msgstr "%s hat bei %s den vollen Namen von %s in %s geändert."
+
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:62
+msgid "You must be an administrator to change the real name of users."
+msgstr "Nur Administratoren dürfen den vollen Namen von Benutzern ändern."
+
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:77
+#, php-format
+msgid "The real name can be no longer than %s characters."
+msgstr "Der volle Name darf höchstens %s Zeichen lang sein."
+
 #, php-format
 #~ msgid ""
 #~ "When this test fails, it means the Celerity resource map is out of date. Run "

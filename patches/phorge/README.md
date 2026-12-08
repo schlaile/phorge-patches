@@ -617,3 +617,20 @@ generated from it.
 
 Verification: the series applies with `git am` on fork commit 7210a3bc7e;
 the result equals eb777f95eb except for the German class.
+
+### `034-let-administrators-change-real-name.patch`
+
+A user's profile is editable only by the user, so a typo in the real name
+made while creating the account could not be fixed by an administrator
+(only the username could be changed). Adds "Change Real Name" on the
+"Manage" page next to "Change Username", administrators only, with a new
+modular transaction `user.realname` (account history, MFA like renames,
+checks `user.require-real-name` and the column length). Other profile
+fields stay user-only. German strings are in the PO.
+
+Upstream candidate: yes (no local assumptions).
+
+Verification (develop, throwaway clone): non-administrator rejected,
+administrator asked for MFA, empty name rejected with
+`user.require-real-name`, 129 characters rejected, 128 accepted; library
+map and i18n unit tests pass.
