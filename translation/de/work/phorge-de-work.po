@@ -29350,7 +29350,7 @@ msgstr "Name der Blaupause."
 
 #, php-format
 msgid "%s created this blueprint."
-msgstr "%s hat diesen Blueprint erstellt."
+msgstr "%s hat diese Blaupause erstellt."
 
 #, php-format
 msgid "\"%s\" (owned by \"%s\")"
@@ -54561,12 +54561,12 @@ msgstr ""
 
 #, php-format
 msgid "%s added %s automation blueprint(s): %s."
-msgstr "%s hat %s Automatisierungs-Blueprint(s) hinzugefügt: %s."
+msgstr "%s hat %s Automatisierungs-Blaupause(n) hinzugefügt: %s."
 
 
 #, php-format
 msgid "%s removed %s automation blueprint(s): %s."
-msgstr "%s hat %s Automatisierungs-Blueprint(s) entfernt: %s."
+msgstr "%s hat %s Automatisierungs-Blaupause(n) entfernt: %s."
 
 
 #, php-format
@@ -62558,7 +62558,7 @@ msgid "%s changed %s from %s to %s on %s."
 msgstr "%s hat %s von %s nach %s innerhalb von %s geändert."
 
 msgid "No authorized blueprints."
-msgstr "Keine autorisierten Blueprints."
+msgstr "Keine autorisierten Blaupausen."
 
 msgid "(Any)"
 msgstr "(Irgendwas)"
