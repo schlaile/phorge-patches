@@ -705,4 +705,4 @@ the picture dominate the mail. The embedded variant stays at 100px. Needs
 039. Upstream candidate: together with 037.
 
 Verification: test mails with the Red and White Queen pictures (profile
-and each mood) looked at in Thunderbird.
+and each mood) and AI Jane sent at 75px for review in a mail client.
