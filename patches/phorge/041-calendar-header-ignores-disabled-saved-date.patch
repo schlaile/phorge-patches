@@ -1,0 +1,71 @@
+From bb73b7a942651469b2c90776f65a29af3c9036c2 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 12 Dec 2026 17:40:24 +0100
+Subject: [PATCH] Calendar: Don't show the saved date of disabled range in view
+ headers
+
+Saved calendar queries store "Occurs After" as a disabled date control value
+which still carries the date the query was saved on. The month and day views
+used this raw value for their header and crumbs, so a saved month view query
+showed e.g. "August 2015" above the grid of the current month, and the day
+view crumb linked to that month.
+
+Build the displayed date from the year, month and day the view actually
+renders instead.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../PhabricatorCalendarEventSearchEngine.php  | 23 +++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php b/src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php
+index d5f93aa7f3..8e47f7c8d9 100644
+--- a/src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php
++++ b/src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php
+@@ -433,7 +433,7 @@ final class PhabricatorCalendarEventSearchEngine
+     $month_view->setBrowseURI(
+       $this->getURI('query/'.$query->getQueryKey().'/'));
+ 
+-    $from = $this->getQueryDateFrom($query)->getDateTime();
++    $from = $this->newDisplayDateTime($start_year, $start_month, 1);
+ 
+     $crumbs = array();
+     $crumbs[] = id(new PHUICrumbView())
+@@ -505,7 +505,7 @@ final class PhabricatorCalendarEventSearchEngine
+     $browse_uri = $this->getURI('query/'.$query->getQueryKey().'/');
+     $day_view->setBrowseURI($browse_uri);
+ 
+-    $from = $this->getQueryDateFrom($query)->getDateTime();
++    $from = $this->newDisplayDateTime($start_year, $start_month, $start_day);
+     $month_uri = $browse_uri.$from->format('Y/m/');
+ 
+     $crumbs = array(
+@@ -563,6 +563,25 @@ final class PhabricatorCalendarEventSearchEngine
+     return array($start_year, $start_month, $start_day);
+   }
+ 
++  /**
++   * Build the date shown in headers and crumbs of the month and day views.
++   *
++   * Saved queries store a disabled "Occurs After" value which still carries
++   * the date the query was saved on, so the displayed period must come from
++   * the computed year, month and day instead of the raw query value.
++   *
++   * @param string|int $year
++   * @param string|int $month
++   * @param string|int $day
++   * @return DateTime
++   */
++  private function newDisplayDateTime($year, $month, $day) {
++    $viewer = $this->requireViewer();
++    $timezone = new DateTimeZone($viewer->getTimezoneIdentifier());
++
++    return new DateTime("{$year}-{$month}-{$day}", $timezone);
++  }
++
+   public function getPageSize(PhabricatorSavedQuery $saved) {
+     if ($this->isMonthView($saved) || $this->isDayView($saved)) {
+       return $saved->getParameter('limit', 1000);
+-- 
+2.47.3
+

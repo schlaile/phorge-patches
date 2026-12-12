@@ -706,3 +706,19 @@ the picture dominate the mail. The embedded variant stays at 100px. Needs
 
 Verification: test mails with the Red and White Queen pictures (profile
 and each mood) and AI Jane sent at 75px for review in a mail client.
+
+### `041-calendar-header-ignores-disabled-saved-date.patch`
+
+Saved calendar queries keep "Occurs After"/"Occurs Before" as disabled date
+values that still carry the date the query was saved on. The query range
+ignores them correctly, but the month and day view header and crumbs read the
+raw value: a saved month view query created in 2015 showed "August 2015"
+above the grid of the current month, and the day view crumb linked to that
+month. The displayed date now comes from the year/month/day the view renders.
+Not fixed upstream (checked against we.phorge.it master 12.12.2026).
+Upstream candidate.
+
+Verification: header and crumbs of month and day view rendered against the
+production database in a throwaway copy, with and without year/month/day in
+the URL; before "August 2015" / "Fri, August 28th", after "December 2026" /
+"Sat, December 12th", explicit URLs unchanged.
