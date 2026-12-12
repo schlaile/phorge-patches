@@ -1,0 +1,126 @@
+From ae382463d4e9c3bb585651c4727fceab13f0b718 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 12 Dec 2026 16:31:02 +0100
+Subject: [PATCH] Transactions: show author pictures in mail at 50px, embed a
+ 100px variant
+
+Profile pictures are 400px, too much to send with every mail. A new
+thumbnail transform "mailavatar" (100px square, sharp on high density
+screens) is embedded instead and shown at 50px; it is made once and
+reused. Builtin pictures go as they are.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../PhabricatorFileThumbnailTransform.php     |  6 +++
+ ...habricatorApplicationTransactionEditor.php | 46 +++++++++++++++++--
+ 2 files changed, 48 insertions(+), 4 deletions(-)
+
+diff --git a/src/applications/files/transform/PhabricatorFileThumbnailTransform.php b/src/applications/files/transform/PhabricatorFileThumbnailTransform.php
+index 1b80eb4970..dfa0e44ed2 100644
+--- a/src/applications/files/transform/PhabricatorFileThumbnailTransform.php
++++ b/src/applications/files/transform/PhabricatorFileThumbnailTransform.php
+@@ -8,6 +8,7 @@ final class PhabricatorFileThumbnailTransform
+   const TRANSFORM_THUMBGRID = 'thumbgrid';
+   const TRANSFORM_PREVIEW = 'preview';
+   const TRANSFORM_WORKCARD = 'workcard';
++  const TRANSFORM_MAIL_AVATAR = 'mailavatar';
+ 
+   private $name;
+   private $key;
+@@ -79,6 +80,11 @@ final class PhabricatorFileThumbnailTransform
+         ->setKey(self::TRANSFORM_WORKCARD)
+         ->setScaleUp(true)
+         ->setDimensions(526, null),
++      id(new self())
++        ->setName(pht("Mail Avatar (100px \xC3\x97 100px)"))
++        ->setKey(self::TRANSFORM_MAIL_AVATAR)
++        ->setDimensions(100, 100)
++        ->setScaleUp(true),
+     );
+   }
+ 
+diff --git a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+index ffd6c653dc..deecbe2c71 100644
+--- a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
++++ b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+@@ -3974,7 +3974,7 @@ abstract class PhabricatorApplicationTransactionEditor
+       $header_image = phutil_tag(
+         'td',
+         array(
+-          'style' => 'vertical-align: top; padding-right: 8px; width: 32px;',
++          'style' => 'vertical-align: top; padding-right: 8px; width: 50px;',
+         ),
+         $header_image);
+     }
+@@ -4018,7 +4018,7 @@ abstract class PhabricatorApplicationTransactionEditor
+                     array(
+                       'style' =>
+                         'vertical-align: top; padding-right: 8px; '.
+-                        'width: 32px;',
++                        'width: 50px;',
+                     ),
+                     $image),
+                   phutil_tag('td', array(), $header_html),
+@@ -4096,6 +4096,7 @@ abstract class PhabricatorApplicationTransactionEditor
+       return null;
+     }
+     list($user, $file, $mood) = $spec;
++    $file = $this->getMailImageVariant($file);
+ 
+     $title = $user->getFullName();
+     if ($mood !== null) {
+@@ -4125,12 +4126,49 @@ abstract class PhabricatorApplicationTransactionEditor
+         'src' => 'cid:'.$content_id,
+         'alt' => $user->getUsername(),
+         'title' => $title,
+-        'width' => 32,
+-        'height' => 32,
++        'width' => 50,
++        'height' => 50,
+         'style' => 'display: block; border-radius: 3px;',
+       ));
+   }
+ 
++  /**
++   * The small variant of a picture for mail (100px, shown at 50px): profile
++   * pictures are 400px, too much to send with every mail. Builtin pictures
++   * are small anyway and go as they are, as does a picture which can not
++   * be transformed.
++   *
++   * @param PhabricatorFile $file Picture.
++   * @return PhabricatorFile The picture to embed.
++   * @task mail
++   */
++  private function getMailImageVariant(PhabricatorFile $file) {
++    if ($file->isBuiltin()) {
++      return $file;
++    }
++
++    try {
++      $xform = PhabricatorFileTransform::getTransformByKey(
++        PhabricatorFileThumbnailTransform::TRANSFORM_MAIL_AVATAR);
++      if (!$xform->canApplyTransform($file)) {
++        return $file;
++      }
++
++      $unguarded = AphrontWriteGuard::beginScopedUnguardedWrites();
++      $small = $xform->getOrExecuteTransformExplicit($file);
++      unset($unguarded);
++    } catch (Exception $ex) {
++      phlog($ex);
++      return $file;
++    }
++
++    if (!$small) {
++      return $file;
++    }
++
++    return $small;
++  }
++
+   /**
+    * Load the picture of a user for mail: the picture for a mood, else the
+    * profile picture, else the generated default picture.
+-- 
+2.47.3
+

@@ -682,3 +682,17 @@ picture as an inline part; a review with mood "thinking" embeds the mood
 picture; with a mailer lacking inline support the `<img>` points at the file
 URI and no image part is sent. Unit tests for metamta, transactions, people
 and maniphest pass (40).
+
+### `039-show-mail-author-pictures-at-50px.patch`
+
+Author pictures in mail (037/038) are shown at 50px instead of 32px, and
+mail embeds a new 100px square thumbnail transform `mailavatar` instead of
+the 400px profile picture (sharp on high density screens, a few hundred
+bytes instead of tens of KB). The variant is made once and reused; builtin
+pictures go as they are. German name of the transform is in the PO.
+Needs 037. Upstream candidate: together with 037.
+
+Verification (local test instance `agt`): comment mail embeds a 100×100
+PNG (485 bytes) shown at 50px; a second mail reuses the same file (one
+`mailavatar` transform row). Unit tests for metamta, transactions, people,
+files and i18n pass (65).

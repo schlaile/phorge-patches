@@ -32680,6 +32680,9 @@ msgstr "Vorschau (220 px)"
 msgid "Workcard (526px)"
 msgstr "Arbeitskarte (526 px)"
 
+msgid "Mail Avatar (100px × 100px)"
+msgstr "Mail-Avatar (100 px × 100 px)"
+
 #, php-format
 msgid "No file transform with key \"%s\" exists."
 msgstr "Keine Dateikonvertierung mit dem Schlüssel \"%s\" vorhanden."
