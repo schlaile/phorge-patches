@@ -1,0 +1,57 @@
+From 423178715ec351493176a7ba0b302991e200da92 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 12 Dec 2026 16:49:05 +0100
+Subject: [PATCH] Transactions: show author pictures in mail at 75px
+
+At 50px, mood pictures (detailed artwork) were hard to make out; 75px
+shows them without letting the picture dominate the mail. The embedded
+variant stays at 100px.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../editor/PhabricatorApplicationTransactionEditor.php | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+index deecbe2c71..4d7fd69bfb 100644
+--- a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
++++ b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+@@ -3974,7 +3974,7 @@ abstract class PhabricatorApplicationTransactionEditor
+       $header_image = phutil_tag(
+         'td',
+         array(
+-          'style' => 'vertical-align: top; padding-right: 8px; width: 50px;',
++          'style' => 'vertical-align: top; padding-right: 8px; width: 75px;',
+         ),
+         $header_image);
+     }
+@@ -4018,7 +4018,7 @@ abstract class PhabricatorApplicationTransactionEditor
+                     array(
+                       'style' =>
+                         'vertical-align: top; padding-right: 8px; '.
+-                        'width: 50px;',
++                        'width: 75px;',
+                     ),
+                     $image),
+                   phutil_tag('td', array(), $header_html),
+@@ -4126,14 +4126,14 @@ abstract class PhabricatorApplicationTransactionEditor
+         'src' => 'cid:'.$content_id,
+         'alt' => $user->getUsername(),
+         'title' => $title,
+-        'width' => 50,
+-        'height' => 50,
++        'width' => 75,
++        'height' => 75,
+         'style' => 'display: block; border-radius: 3px;',
+       ));
+   }
+ 
+   /**
+-   * The small variant of a picture for mail (100px, shown at 50px): profile
++   * The small variant of a picture for mail (100px, shown at 75px): profile
+    * pictures are 400px, too much to send with every mail. Builtin pictures
+    * are small anyway and go as they are, as does a picture which can not
+    * be transformed.
+-- 
+2.47.3
+

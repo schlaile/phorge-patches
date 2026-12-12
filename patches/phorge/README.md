@@ -696,3 +696,13 @@ Verification (local test instance `agt`): comment mail embeds a 100×100
 PNG (485 bytes) shown at 50px; a second mail reuses the same file (one
 `mailavatar` transform row). Unit tests for metamta, transactions, people,
 files and i18n pass (65).
+
+### `040-show-mail-author-pictures-at-75px.patch`
+
+Author pictures in mail are shown at 75px instead of 50px: at 50px the
+mood pictures (detailed artwork) were hard to make out, larger would let
+the picture dominate the mail. The embedded variant stays at 100px. Needs
+039. Upstream candidate: together with 037.
+
+Verification: test mails with the Red and White Queen pictures (profile
+and each mood) looked at in Thunderbird.
