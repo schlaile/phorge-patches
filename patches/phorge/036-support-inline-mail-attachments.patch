@@ -1,0 +1,766 @@
+From 969f736a35bab4f3e6720380b4113c6801465fb9 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 12 Dec 2026 16:19:26 +0100
+Subject: [PATCH 1/3] Mail: support inline attachments (images shown by the
+ HTML body)
+
+A mail attachment may now carry a content ID: the HTML body shows it as
+"cid:<ID>". Such inline attachments travel only with an HTML body; the
+PHPMailer based mailers (sendmail, SMTP) send them in a proper
+"multipart/related" part next to the HTML, inside "multipart/alternative"
+(and "multipart/mixed" when there are ordinary attachments, too). Other
+mailers do not support them yet: the HTML body then points at the
+attachment's fallback URI instead.
+
+An attachment may also send the data of an existing file (like a profile
+picture) instead of a copy. The mail does not own such a file: it is not
+attached to the mail and not destroyed when the mail is collected.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ externals/phpmailer/class.phpmailer.php       | 160 ++++++++++++++++--
+ .../adapter/PhabricatorMailAdapter.php        |  11 ++
+ .../adapter/PhabricatorMailSMTPAdapter.php    |  15 +-
+ .../PhabricatorMailSendmailAdapter.php        |   4 +
+ .../adapter/PhabricatorMailTestAdapter.php    |  11 ++
+ .../engine/PhabricatorMailEmailEngine.php     |  62 ++++++-
+ .../message/PhabricatorMailAttachment.php     |  93 +++++++++-
+ .../PhabricatorMetaMTAMailTestCase.php        | 100 +++++++++++
+ .../view/PhabricatorMetaMTAMailBody.php       |  25 +++
+ 9 files changed, 453 insertions(+), 28 deletions(-)
+
+diff --git a/externals/phpmailer/class.phpmailer.php b/externals/phpmailer/class.phpmailer.php
+index 2d44b78535..213037eb12 100644
+--- a/externals/phpmailer/class.phpmailer.php
++++ b/externals/phpmailer/class.phpmailer.php
+@@ -108,16 +108,7 @@ class PHPMailer {
+       }
+     }
+ 
+-    $attachments = $message->getAttachments();
+-    if ($attachments) {
+-      foreach ($attachments as $attachment) {
+-        $mailer->AddStringAttachment(
+-          $attachment->getData(),
+-          $attachment->getFilename(),
+-          'base64',
+-          $attachment->getMimeType());
+-      }
+-    }
++    $mailer->addMessageAttachments($message);
+ 
+     $text_body = $message->getTextBody();
+     if ($text_body !== null) {
+@@ -135,6 +126,33 @@ class PHPMailer {
+ 
+     return $mailer;
+   }
++
++  public function addMessageAttachments(
++    PhabricatorMailExternalMessage $message) {
++
++    $attachments = $message->getAttachments();
++    if ($attachments) {
++      foreach ($attachments as $attachment) {
++        $content_id = $attachment->getContentID();
++        if ($content_id !== null) {
++          $this->AddStringEmbeddedImage(
++            $attachment->getData(),
++            $content_id,
++            $attachment->getFilename(),
++            'base64',
++            $attachment->getMimeType());
++        } else {
++          $this->AddStringAttachment(
++            $attachment->getData(),
++            $attachment->getFilename(),
++            'base64',
++            $attachment->getMimeType());
++        }
++      }
++    }
++
++    return $this;
++  }
+   // PHORGE CODE END
+ 
+ 
+@@ -1170,6 +1188,7 @@ class PHPMailer {
+     $uniq_id = md5(uniqid(time()));
+     $this->boundary[1] = 'b1_' . $uniq_id;
+     $this->boundary[2] = 'b2_' . $uniq_id;
++    $this->boundary[3] = 'b3_' . $uniq_id;
+ 
+     $result .= $this->HeaderLine('Date', self::RFCDate());
+     if($this->Sender == '') {
+@@ -1263,9 +1282,18 @@ class PHPMailer {
+         }
+         break;
+       case 'alt':
++      // PHORGE CODE BEGIN
++      case 'alt_inline':
++      // PHORGE CODE END
+         $result .= $this->HeaderLine('Content-Type', 'multipart/alternative;');
+         $result .= $this->TextLine("\tboundary=\"" . $this->boundary[1] . '"');
+         break;
++      // PHORGE CODE BEGIN
++      case 'alt_inline_attachments':
++        $result .= $this->HeaderLine('Content-Type', 'multipart/mixed;');
++        $result .= $this->TextLine("\tboundary=\"" . $this->boundary[1] . '"');
++        break;
++      // PHORGE CODE END
+     }
+ 
+     if($this->Mailer != 'mail') {
+@@ -1320,6 +1348,27 @@ class PHPMailer {
+         $body .= $this->EndBoundary($this->boundary[2]);
+         $body .= $this->AttachAll();
+         break;
++      // PHORGE CODE BEGIN
++      case 'alt_inline':
++        // alternative(text, related(html, inline images))
++        $body .= $this->GetBoundary($this->boundary[1], '', 'text/plain', '') . $this->LE;
++        $body .= $this->EncodeString($this->AltBody, $this->Encoding);
++        $body .= $this->LE.$this->LE;
++        $body .= $this->GetRelatedHTMLPart($this->boundary[1], $this->boundary[2]);
++        $body .= $this->EndBoundary($this->boundary[1]);
++        break;
++      case 'alt_inline_attachments':
++        // mixed(alternative(text, related(html, inline images)), attachments)
++        $body .= sprintf("--%s%s", $this->boundary[1], $this->LE);
++        $body .= sprintf("Content-Type: %s;%s" . "\tboundary=\"%s\"%s", 'multipart/alternative', $this->LE, $this->boundary[2], $this->LE.$this->LE);
++        $body .= $this->GetBoundary($this->boundary[2], '', 'text/plain', '') . $this->LE;
++        $body .= $this->EncodeString($this->AltBody, $this->Encoding);
++        $body .= $this->LE.$this->LE;
++        $body .= $this->GetRelatedHTMLPart($this->boundary[2], $this->boundary[3]);
++        $body .= $this->EndBoundary($this->boundary[2]);
++        $body .= $this->AttachAll($this->boundary[1], 'attachment');
++        break;
++      // PHORGE CODE END
+     }
+ 
+     if ($this->IsError()) {
+@@ -1398,6 +1447,17 @@ class PHPMailer {
+       }
+       if(strlen($this->AltBody) > 0 && count($this->attachment) > 0) {
+         $this->message_type = 'alt_attachments';
++        // PHORGE CODE BEGIN
++        // Inline images belong to the HTML body: put them next to it in a
++        // "multipart/related" part, and keep other attachments outside.
++        if ($this->InlineImageExists()) {
++          if ($this->AttachmentExists()) {
++            $this->message_type = 'alt_inline_attachments';
++          } else {
++            $this->message_type = 'alt_inline';
++          }
++        }
++        // PHORGE CODE END
+       }
+     }
+   }
+@@ -1482,7 +1542,13 @@ class PHPMailer {
+    * @access private
+    * @return string
+    */
+-  private function AttachAll() {
++  private function AttachAll($boundary = null, $only_disposition = null) {
++    // PHORGE CODE BEGIN
++    if ($boundary === null) {
++      $boundary = $this->boundary[1];
++    }
++    // PHORGE CODE END
++
+     // Return text of body
+     $mime = array();
+     $cidUniq = array();
+@@ -1490,6 +1556,12 @@ class PHPMailer {
+ 
+     // Add all attachments
+     foreach ($this->attachment as $attachment) {
++      // PHORGE CODE BEGIN
++      if ($only_disposition !== null &&
++          $attachment[6] !== $only_disposition) {
++        continue;
++      }
++      // PHORGE CODE END
+       // Check for string attachment
+       $bString = $attachment[5];
+       if ($bString) {
+@@ -1498,7 +1570,13 @@ class PHPMailer {
+         $path = $attachment[0];
+       }
+ 
+-      if (in_array($attachment[0], $incl)) { continue; }
++      // PHORGE CODE BEGIN
++      // Inline parts are told apart by their content ID (below): two
++      // images with the same data but different IDs both need a part.
++      if ($attachment[6] !== 'inline') {
++        if (in_array($attachment[0], $incl)) { continue; }
++      }
++      // PHORGE CODE END
+       $filename    = $attachment[1];
+       $name        = $attachment[2];
+       $encoding    = $attachment[3];
+@@ -1509,7 +1587,7 @@ class PHPMailer {
+       if ( $disposition == 'inline' && isset($cidUniq[$cid]) ) { continue; }
+       $cidUniq[$cid] = true;
+ 
+-      $mime[] = sprintf("--%s%s", $this->boundary[1], $this->LE);
++      $mime[] = sprintf("--%s%s", $boundary, $this->LE);
+       $mime[] = sprintf("Content-Type: %s; name=\"%s\"%s", $type, $this->EncodeHeader($this->SecureHeader($name)), $this->LE);
+       $mime[] = sprintf("Content-Transfer-Encoding: %s%s", $encoding, $this->LE);
+ 
+@@ -1535,11 +1613,65 @@ class PHPMailer {
+       }
+     }
+ 
+-    $mime[] = sprintf("--%s--%s", $this->boundary[1], $this->LE);
++    $mime[] = sprintf("--%s--%s", $boundary, $this->LE);
+ 
+     return join('', $mime);
+   }
+ 
++  // PHORGE CODE BEGIN
++  /**
++   * The HTML body and the inline images as a "multipart/related" part.
++   * @param string $outer Boundary of the enclosing part.
++   * @param string $inner Boundary for the related part.
++   * @return string
++   */
++  private function GetRelatedHTMLPart($outer, $inner) {
++    $body = sprintf("--%s%s", $outer, $this->LE);
++    $body .= sprintf("Content-Type: %s;%s\ttype=\"text/html\";%s\tboundary=\"%s\"%s", 'multipart/related', $this->LE, $this->LE, $inner, $this->LE.$this->LE);
++    $body .= $this->GetBoundary($inner, '', 'text/html', '') . $this->LE;
++    $body .= $this->EncodeString($this->Body, $this->Encoding);
++    $body .= $this->LE.$this->LE;
++    $body .= $this->AttachAll($inner, 'inline');
++    return $body;
++  }
++
++  /**
++   * Returns true if an attachment which is not inline is present.
++   * @return bool
++   */
++  public function AttachmentExists() {
++    foreach ($this->attachment as $attachment) {
++      if ($attachment[6] == 'attachment') {
++        return true;
++      }
++    }
++    return false;
++  }
++
++  /**
++   * Adds an embedded image from a string, like AddEmbeddedImage() does
++   * from a file. Refer to it in the HTML body as "cid:<$cid>".
++   * @param string $string Image data.
++   * @param string $cid Content ID.
++   * @param string $name Name of the image.
++   * @param string $encoding File encoding (see $Encoding).
++   * @param string $type MIME type, like "image/png".
++   * @return void
++   */
++  public function AddStringEmbeddedImage($string, $cid, $name = '', $encoding = 'base64', $type = 'application/octet-stream') {
++    $this->attachment[] = array(
++      0 => $string,
++      1 => $name,
++      2 => basename($name),
++      3 => $encoding,
++      4 => $type,
++      5 => true,  // isStringAttachment
++      6 => 'inline',
++      7 => $cid
++    );
++  }
++  // PHORGE CODE END
++
+   /**
+    * Encodes attachment in requested format.
+    * Returns an empty string on failure.
+diff --git a/src/applications/metamta/adapter/PhabricatorMailAdapter.php b/src/applications/metamta/adapter/PhabricatorMailAdapter.php
+index 4ab2f51a45..e16401cb67 100644
+--- a/src/applications/metamta/adapter/PhabricatorMailAdapter.php
++++ b/src/applications/metamta/adapter/PhabricatorMailAdapter.php
+@@ -26,6 +26,17 @@ abstract class PhabricatorMailAdapter
+   abstract public function getSupportedMessageTypes();
+   abstract public function sendMessage(PhabricatorMailExternalMessage $message);
+ 
++  /**
++   * Can this mailer send inline attachments (images the HTML body shows
++   * with "cid:" URIs, see PhabricatorMailAttachment::setContentID())?
++   * Mailers which can not get the fallback URIs of those images instead.
++   *
++   * @return bool
++   */
++  public function supportsInlineAttachments() {
++    return false;
++  }
++
+   /**
+    * Return true if this adapter supports setting a "Message-ID" when sending
+    * email.
+diff --git a/src/applications/metamta/adapter/PhabricatorMailSMTPAdapter.php b/src/applications/metamta/adapter/PhabricatorMailSMTPAdapter.php
+index f46968ad1a..864ca341c9 100644
+--- a/src/applications/metamta/adapter/PhabricatorMailSMTPAdapter.php
++++ b/src/applications/metamta/adapter/PhabricatorMailSMTPAdapter.php
+@@ -11,6 +11,10 @@ final class PhabricatorMailSMTPAdapter
+     );
+   }
+ 
++  public function supportsInlineAttachments() {
++    return true;
++  }
++
+   public function supportsMessageIDHeader() {
+     return $this->guessIfHostSupportsMessageID(
+       $this->getOption('message-id'),
+@@ -141,16 +145,7 @@ final class PhabricatorMailSMTPAdapter
+       }
+     }
+ 
+-    $attachments = $message->getAttachments();
+-    if ($attachments) {
+-      foreach ($attachments as $attachment) {
+-        $smtp->AddStringAttachment(
+-          $attachment->getData(),
+-          $attachment->getFilename(),
+-          'base64',
+-          $attachment->getMimeType());
+-      }
+-    }
++    $smtp->addMessageAttachments($message);
+ 
+     $smtp->Send();
+   }
+diff --git a/src/applications/metamta/adapter/PhabricatorMailSendmailAdapter.php b/src/applications/metamta/adapter/PhabricatorMailSendmailAdapter.php
+index 9e685c3c90..66841514c9 100644
+--- a/src/applications/metamta/adapter/PhabricatorMailSendmailAdapter.php
++++ b/src/applications/metamta/adapter/PhabricatorMailSendmailAdapter.php
+@@ -11,6 +11,10 @@ final class PhabricatorMailSendmailAdapter
+     );
+   }
+ 
++  public function supportsInlineAttachments() {
++    return true;
++  }
++
+   public function supportsMessageIDHeader() {
+     return $this->guessIfHostSupportsMessageID(
+       $this->getOption('message-id'),
+diff --git a/src/applications/metamta/adapter/PhabricatorMailTestAdapter.php b/src/applications/metamta/adapter/PhabricatorMailTestAdapter.php
+index 311dd78b99..fd1ba9ae45 100644
+--- a/src/applications/metamta/adapter/PhabricatorMailTestAdapter.php
++++ b/src/applications/metamta/adapter/PhabricatorMailTestAdapter.php
+@@ -12,6 +12,7 @@ final class PhabricatorMailTestAdapter
+   private $guts = array();
+ 
+   private $supportsMessageID;
++  private $supportsInline;
+   private $failPermanently;
+   private $failTemporarily;
+ 
+@@ -20,6 +21,15 @@ final class PhabricatorMailTestAdapter
+     return $this;
+   }
+ 
++  public function setSupportsInlineAttachments($support) {
++    $this->supportsInline = $support;
++    return $this;
++  }
++
++  public function supportsInlineAttachments() {
++    return (bool)$this->supportsInline;
++  }
++
+   public function setFailPermanently($fail) {
+     $this->failPermanently = true;
+     return $this;
+@@ -142,6 +152,7 @@ final class PhabricatorMailTestAdapter
+         'data' => $attachment->getData(),
+         'filename' => $attachment->getFilename(),
+         'mimetype' => $attachment->getMimeType(),
++        'contentID' => $attachment->getContentID(),
+       );
+     }
+     $guts['attachments'] = $file_list;
+diff --git a/src/applications/metamta/engine/PhabricatorMailEmailEngine.php b/src/applications/metamta/engine/PhabricatorMailEmailEngine.php
+index c440f5a7e4..2ee647461d 100644
+--- a/src/applications/metamta/engine/PhabricatorMailEmailEngine.php
++++ b/src/applications/metamta/engine/PhabricatorMailEmailEngine.php
+@@ -64,9 +64,6 @@ final class PhabricatorMailEmailEngine
+     $message->setToAddresses($to_addresses);
+     $message->setCCAddresses($cc_addresses);
+ 
+-    $attachments = $this->newEmailAttachments();
+-    $message->setAttachments($attachments);
+-
+     $subject = $this->newEmailSubject();
+     $message->setSubject($subject);
+ 
+@@ -142,19 +139,41 @@ final class PhabricatorMailEmailEngine
+       $send_html = $this->shouldSendHTML();
+     }
+ 
++    $attachments = $this->newEmailAttachments();
++    $inline = array();
++    foreach ($attachments as $key => $attachment) {
++      if ($attachment->isInline()) {
++        $inline[] = $attachment;
++        unset($attachments[$key]);
++      }
++    }
++
++    $sent_html = false;
+     if ($send_html) {
+       $html_body = $mail->getHTMLBody();
+       if (phutil_nonempty_string($html_body)) {
++        list($html_body, $inline) = $this->resolveInlineAttachments(
++          $html_body,
++          $inline);
++
+         // NOTE: We just drop the entire HTML body if it won't fit. Safely
+         // truncating HTML is hard, and we already have the text body to fall
+         // back to.
+         if (strlen($html_body) <= $body_limit) {
+           $message->setHTMLBody($html_body);
+           $body_limit -= strlen($html_body);
++          $sent_html = true;
+         }
+       }
+     }
+ 
++    // Inline attachments only make sense next to the HTML body which shows
++    // them.
++    if ($sent_html) {
++      $attachments = array_merge($inline, $attachments);
++    }
++    $message->setAttachments(array_values($attachments));
++
+     // Pass the headers to the mailer, then save the state so we can show
+     // them in the web UI. If the mail must be encrypted, we remove headers
+     // which are not on a strict whitelist to avoid disclosing information.
+@@ -442,6 +461,43 @@ final class PhabricatorMailEmailEngine
+     return $headers;
+   }
+ 
++  /**
++   * Point the HTML body at the fallback URIs of inline attachments which
++   * can not be sent: the mailer does not support them, or the data is gone.
++   *
++   * @param string $html_body
++   * @param list<PhabricatorMailAttachment> $inline
++   * @return pair<string, list<PhabricatorMailAttachment>> HTML body, inline
++   *   attachments to send.
++   */
++  private function resolveInlineAttachments($html_body, array $inline) {
++    $mailer = $this->getMailer();
++    $can_inline = $mailer->supportsInlineAttachments();
++
++    $send = array();
++    $replace = array();
++    foreach ($inline as $attachment) {
++      if ($can_inline && $attachment->getData() !== null) {
++        $send[] = $attachment;
++        continue;
++      }
++
++      $fallback = $attachment->getFallbackURI();
++      if ($fallback === null) {
++        $fallback = '';
++      }
++
++      $cid = 'cid:'.$attachment->getContentID();
++      $replace['"'.$cid.'"'] = '"'.phutil_escape_html($fallback).'"';
++    }
++
++    if ($replace) {
++      $html_body = strtr($html_body, $replace);
++    }
++
++    return array($html_body, $send);
++  }
++
+   private function newEmailAttachments() {
+     $mail = $this->getMail();
+ 
+diff --git a/src/applications/metamta/message/PhabricatorMailAttachment.php b/src/applications/metamta/message/PhabricatorMailAttachment.php
+index 83359477c8..38ee81c316 100644
+--- a/src/applications/metamta/message/PhabricatorMailAttachment.php
++++ b/src/applications/metamta/message/PhabricatorMailAttachment.php
+@@ -6,6 +6,9 @@ final class PhabricatorMailAttachment extends Phobject {
+   private $filename;
+   private $mimetype;
+   private $file;
++  private $contentID;
++  private $fallbackURI;
++  private $sourceFile;
+ 
+   public function __construct($data, $filename, $mimetype) {
+     $this->setData($data);
+@@ -40,7 +43,76 @@ final class PhabricatorMailAttachment extends Phobject {
+     return $this;
+   }
+ 
++  /**
++   * Make this an inline attachment: an image the HTML body shows with
++   * "cid:<ID>". Mail without an HTML body does not carry it.
++   *
++   * @param string|null $content_id Content ID, without angle brackets.
++   * @return $this
++   */
++  public function setContentID($content_id) {
++    $this->contentID = $content_id;
++    return $this;
++  }
++
++  /**
++   * @return string|null Content ID of an inline attachment, else null.
++   */
++  public function getContentID() {
++    return $this->contentID;
++  }
++
++  /**
++   * @return bool
++   */
++  public function isInline() {
++    return ($this->contentID !== null);
++  }
++
++  /**
++   * For an inline attachment: an absolute URI of the same image, which the
++   * HTML body uses instead of "cid:" if the mailer can not send inline
++   * attachments.
++   *
++   * @param string|null $uri
++   * @return $this
++   */
++  public function setFallbackURI($uri) {
++    $this->fallbackURI = $uri;
++    return $this;
++  }
++
++  /**
++   * @return string|null
++   */
++  public function getFallbackURI() {
++    return $this->fallbackURI;
++  }
++
++  /**
++   * Send the data of a file which exists anyway (like a profile picture)
++   * instead of a copy. Unlike normal attachments, the mail does not own
++   * this file: it is neither attached to the mail nor destroyed with it.
++   *
++   * @param PhabricatorFile $file
++   * @return $this
++   */
++  public function setSourceFile(PhabricatorFile $file) {
++    $this->sourceFile = $file;
++    return $this;
++  }
++
+   public function toDictionary() {
++    if ($this->sourceFile) {
++      return array(
++        'filename' => $this->getFilename(),
++        'mimetype' => $this->getMimeType(),
++        'sourceFilePHID' => $this->sourceFile->getPHID(),
++        'contentID' => $this->getContentID(),
++        'fallbackURI' => $this->getFallbackURI(),
++      );
++    }
++
+     if (!$this->file) {
+       $iterator = new ArrayIterator(array($this->getData()));
+ 
+@@ -57,14 +129,26 @@ final class PhabricatorMailAttachment extends Phobject {
+       'filename' => $this->getFilename(),
+       'mimetype' => $this->getMimeType(),
+       'filePHID' => $this->file->getPHID(),
++      'contentID' => $this->getContentID(),
++      'fallbackURI' => $this->getFallbackURI(),
+     );
+   }
+ 
+   public static function newFromDictionary(array $dict) {
+     $file = null;
++    $source_file = null;
+ 
+     $file_phid = idx($dict, 'filePHID');
+-    if ($file_phid) {
++    $source_phid = idx($dict, 'sourceFilePHID');
++    if ($source_phid) {
++      $source_file = id(new PhabricatorFileQuery())
++        ->setViewer(PhabricatorUser::getOmnipotentUser())
++        ->withPHIDs(array($source_phid))
++        ->executeOne();
++      if ($source_file) {
++        $dict['data'] = $source_file->loadFileData();
++      }
++    } else if ($file_phid) {
+       $file = id(new PhabricatorFileQuery())
+         ->setViewer(PhabricatorUser::getOmnipotentUser())
+         ->withPHIDs(array($file_phid))
+@@ -83,6 +167,13 @@ final class PhabricatorMailAttachment extends Phobject {
+       $attachment->file = $file;
+     }
+ 
++    if ($source_file) {
++      $attachment->sourceFile = $source_file;
++    }
++
++    $attachment->setContentID(idx($dict, 'contentID'));
++    $attachment->setFallbackURI(idx($dict, 'fallbackURI'));
++
+     return $attachment;
+   }
+ 
+diff --git a/src/applications/metamta/storage/__tests__/PhabricatorMetaMTAMailTestCase.php b/src/applications/metamta/storage/__tests__/PhabricatorMetaMTAMailTestCase.php
+index e66dd8c61b..db26391496 100644
+--- a/src/applications/metamta/storage/__tests__/PhabricatorMetaMTAMailTestCase.php
++++ b/src/applications/metamta/storage/__tests__/PhabricatorMetaMTAMailTestCase.php
+@@ -419,4 +419,104 @@ final class PhabricatorMetaMTAMailTestCase extends PhabricatorTestCase {
+     $this->assertTrue(!phutil_nonempty_string($html_body));
+   }
+ 
++  public function testInlineAttachments() {
++    $user = $this->generateNewTestUser();
++    $phid = $user->getPHID();
++
++    $image = PhabricatorFile::newFromFileData(
++      'not really a picture',
++      array(
++        'name' => 'picture.png',
++        'viewPolicy' => PhabricatorPolicies::getMostOpenPolicy(),
++      ));
++
++    $html = '<p><img src="cid:picture@example.com" /></p>';
++    $fallback = 'https://files.example.com/picture.png';
++
++    $new_mail = function () use ($phid, $image, $html, $fallback) {
++      $inline = id(new PhabricatorMailAttachment(
++        null,
++        'picture.png',
++        'image/png'))
++        ->setSourceFile($image)
++        ->setContentID('picture@example.com')
++        ->setFallbackURI($fallback);
++
++      $normal = new PhabricatorMailAttachment(
++        'diff',
++        'D1.patch',
++        'text/x-patch');
++
++      return id(new PhabricatorMetaMTAMail())
++        ->addTos(array($phid))
++        ->setBody('text')
++        ->setHTMLBody($html)
++        ->addAttachment($inline)
++        ->addAttachment($normal);
++    };
++
++    // A mailer which supports inline attachments sends the picture next to
++    // the HTML body and leaves the body as it is.
++    $mail = $new_mail();
++    $mailer = id(new PhabricatorMailTestAdapter())
++      ->setSupportsInlineAttachments(true);
++    $mail->sendWithMailers(array($mailer));
++
++    $this->assertEqual($html, $mailer->getHTMLBody());
++    $attachments = idx($mailer->getGuts(), 'attachments');
++    $attachments = ipull($attachments, null, 'filename');
++    $this->assertEqual(
++      array('picture.png', 'D1.patch'),
++      array_keys($attachments));
++    $this->assertEqual(
++      'picture@example.com',
++      $attachments['picture.png']['contentID']);
++    $this->assertEqual(
++      'not really a picture',
++      $attachments['picture.png']['data']);
++    $this->assertEqual(null, $attachments['D1.patch']['contentID']);
++
++    // The mail does not own the source file: it is neither attached to the
++    // mail nor destroyed with it.
++    $this->assertEqual(1, count($mail->getAttachmentFilePHIDs()));
++    $this->assertFalse(
++      in_array($image->getPHID(), $mail->getAttachmentFilePHIDs()));
++
++    id(new PhabricatorDestructionEngine())->destroyObject($mail);
++    $still_there = id(new PhabricatorFileQuery())
++      ->setViewer(PhabricatorUser::getOmnipotentUser())
++      ->withPHIDs(array($image->getPHID()))
++      ->executeOne();
++    $this->assertTrue((bool)$still_there, pht('Source File Kept'));
++
++    // A mailer without support for them gets the fallback URI in the body
++    // instead.
++    $mail = $new_mail();
++    $mailer = new PhabricatorMailTestAdapter();
++    $mail->sendWithMailers(array($mailer));
++
++    $this->assertEqual(
++      '<p><img src="'.$fallback.'" /></p>',
++      $mailer->getHTMLBody());
++    $this->assertEqual(
++      array('D1.patch'),
++      ipull(idx($mailer->getGuts(), 'attachments'), 'filename'));
++
++    // Without an HTML body, there is nothing to show the picture.
++    $user = $this->writeSetting(
++      $user,
++      PhabricatorEmailFormatSetting::SETTINGKEY,
++      PhabricatorEmailFormatSetting::VALUE_TEXT_EMAIL);
++
++    $mail = $new_mail();
++    $mailer = id(new PhabricatorMailTestAdapter())
++      ->setSupportsInlineAttachments(true);
++    $mail->sendWithMailers(array($mailer));
++
++    $this->assertEqual(null, $mailer->getHTMLBody());
++    $this->assertEqual(
++      array('D1.patch'),
++      ipull(idx($mailer->getGuts(), 'attachments'), 'filename'));
++  }
++
+ }
+diff --git a/src/applications/metamta/view/PhabricatorMetaMTAMailBody.php b/src/applications/metamta/view/PhabricatorMetaMTAMailBody.php
+index 2ef4e1c5b8..9d19c7ec31 100644
+--- a/src/applications/metamta/view/PhabricatorMetaMTAMailBody.php
++++ b/src/applications/metamta/view/PhabricatorMetaMTAMailBody.php
+@@ -165,6 +165,31 @@ final class PhabricatorMetaMTAMailBody extends Phobject {
+   }
+ 
+ 
++  /**
++   * Add an inline attachment (an image the HTML body shows with "cid:"),
++   * once per content ID.
++   *
++   * @param PhabricatorMailAttachment $attachment Attachment with a content
++   *   ID.
++   * @return $this
++   * @task compose
++   */
++  public function addInlineAttachment(PhabricatorMailAttachment $attachment) {
++    $content_id = $attachment->getContentID();
++    if ($content_id === null) {
++      throw new Exception(pht('An inline attachment needs a content ID.'));
++    }
++
++    foreach ($this->attachments as $existing) {
++      if ($existing->getContentID() === $content_id) {
++        return $this;
++      }
++    }
++
++    return $this->addAttachment($attachment);
++  }
++
++
+ /* -(  Rendering  )---------------------------------------------------------- */
+ 
+ 
+-- 
+2.47.3
+

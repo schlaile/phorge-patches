@@ -1,0 +1,293 @@
+From dd12185ba2d652bb752f3c1d607ff9551de49dd9 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Sat, 12 Dec 2026 16:19:59 +0100
+Subject: [PATCH 3/3] Transactions: show the author's mood picture in HTML mail
+
+A transaction may name a mood of its author (getMailMood(), a key of
+PhabricatorUserMood); mail then shows the author's picture for that
+mood instead of the profile picture, if there is one, and names the mood
+in the picture's title. At the top of the mail, the first transaction
+of the author with a mood wins.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../people/mood/PhabricatorUserMoodImage.php  | 59 +++++++++++-----
+ ...habricatorApplicationTransactionEditor.php | 67 ++++++++++++++-----
+ .../PhabricatorApplicationTransaction.php     | 10 +++
+ .../storage/PhabricatorModularTransaction.php |  4 ++
+ .../PhabricatorModularTransactionType.php     |  9 +++
+ 5 files changed, 116 insertions(+), 33 deletions(-)
+
+diff --git a/src/applications/people/mood/PhabricatorUserMoodImage.php b/src/applications/people/mood/PhabricatorUserMoodImage.php
+index ed078f8874..8da47f41ae 100644
+--- a/src/applications/people/mood/PhabricatorUserMoodImage.php
++++ b/src/applications/people/mood/PhabricatorUserMoodImage.php
+@@ -27,6 +27,44 @@ final class PhabricatorUserMoodImage extends PhabricatorUserDAO {
+     return 'user_moodimage';
+   }
+ 
++  /**
++   * Picture files of the users for a mood; users without a picture for it
++   * are missing from the result.
++   *
++   * @param PhabricatorUser $viewer Who looks.
++   * @param list<string> $user_phids Users.
++   * @param string $mood A key of PhabricatorUserMood.
++   * @return map<string, PhabricatorFile> User PHID => picture file.
++   */
++  public static function loadImageFiles(
++    PhabricatorUser $viewer,
++    array $user_phids,
++    $mood) {
++
++    $out = array();
++    if (!$user_phids || !PhabricatorUserMood::isValidMood($mood)) {
++      return $out;
++    }
++    $rows = id(new self())->loadAllWhere(
++      'userPHID IN (%Ls) AND mood = %s',
++      $user_phids,
++      $mood);
++    if ($rows) {
++      $files = id(new PhabricatorFileQuery())
++        ->setViewer($viewer)
++        ->withPHIDs(mpull($rows, 'getFilePHID'))
++        ->execute();
++      $files = mpull($files, null, 'getPHID');
++      foreach ($rows as $row) {
++        $file = idx($files, $row->getFilePHID());
++        if ($file) {
++          $out[$row->getUserPHID()] = $file;
++        }
++      }
++    }
++    return $out;
++  }
++
+   /**
+    * Picture URIs of the users for a mood; users without one get their
+    * profile picture.
+@@ -44,24 +82,9 @@ final class PhabricatorUserMoodImage extends PhabricatorUserDAO {
+     if (!$user_phids) {
+       return $out;
+     }
+-    if (PhabricatorUserMood::isValidMood($mood)) {
+-      $rows = id(new self())->loadAllWhere(
+-        'userPHID IN (%Ls) AND mood = %s',
+-        $user_phids,
+-        $mood);
+-      if ($rows) {
+-        $files = id(new PhabricatorFileQuery())
+-          ->setViewer($viewer)
+-          ->withPHIDs(mpull($rows, 'getFilePHID'))
+-          ->execute();
+-        $files = mpull($files, null, 'getPHID');
+-        foreach ($rows as $row) {
+-          $file = idx($files, $row->getFilePHID());
+-          if ($file) {
+-            $out[$row->getUserPHID()] = $file->getBestURI();
+-          }
+-        }
+-      }
++    $files = self::loadImageFiles($viewer, $user_phids, $mood);
++    foreach ($files as $user_phid => $file) {
++      $out[$user_phid] = $file->getBestURI();
+     }
+     $missing = array_diff($user_phids, array_keys($out));
+     if ($missing) {
+diff --git a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+index 1e9ff10721..ffd6c653dc 100644
+--- a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
++++ b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+@@ -4043,7 +4043,8 @@ abstract class PhabricatorApplicationTransactionEditor
+ 
+   /**
+    * The transaction whose author the picture at the top of the mail shows:
+-   * the first one written by a user.
++   * the first one written by a user, or rather the first one of that user
++   * with a mood.
+    *
+    * @param list<PhabricatorApplicationTransaction> $xactions Transactions
+    *   shown in the mail.
+@@ -4052,12 +4053,22 @@ abstract class PhabricatorApplicationTransactionEditor
+    */
+   private function getMailImageTransaction(array $xactions) {
+     $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
++    $first = null;
+     foreach ($xactions as $xaction) {
+-      if (phid_get_type($xaction->getAuthorPHID()) === $user_type) {
++      $author_phid = $xaction->getAuthorPHID();
++      if (phid_get_type($author_phid) !== $user_type) {
++        continue;
++      }
++      if (!$first) {
++        $first = $xaction;
++      } else if ($author_phid !== $first->getAuthorPHID()) {
++        continue;
++      }
++      if ($xaction->getMailMood() !== null) {
+         return $xaction;
+       }
+     }
+-    return null;
++    return $first;
+   }
+ 
+   /**
+@@ -4079,11 +4090,20 @@ abstract class PhabricatorApplicationTransactionEditor
+       return null;
+     }
+ 
+-    $spec = $this->loadMailImageFile($author_phid);
++    $mood = $xaction->getMailMood();
++    $spec = $this->loadMailImageFile($author_phid, $mood);
+     if (!$spec) {
+       return null;
+     }
+-    list($user, $file) = $spec;
++    list($user, $file, $mood) = $spec;
++
++    $title = $user->getFullName();
++    if ($mood !== null) {
++      $title = pht(
++        '%s: %s',
++        $title,
++        PhabricatorUserMood::getMoodName($mood));
++    }
+ 
+     $domain = id(new PhutilURI(PhabricatorEnv::getProductionURI('/')))
+       ->getDomain();
+@@ -4104,7 +4124,7 @@ abstract class PhabricatorApplicationTransactionEditor
+       array(
+         'src' => 'cid:'.$content_id,
+         'alt' => $user->getUsername(),
+-        'title' => $user->getFullName(),
++        'title' => $title,
+         'width' => 32,
+         'height' => 32,
+         'style' => 'display: block; border-radius: 3px;',
+@@ -4112,16 +4132,23 @@ abstract class PhabricatorApplicationTransactionEditor
+   }
+ 
+   /**
+-   * Load the picture of a user for mail: the profile picture, else the
+-   * generated default picture.
++   * Load the picture of a user for mail: the picture for a mood, else the
++   * profile picture, else the generated default picture.
+    *
+    * @param string $user_phid User PHID.
+-   * @return pair<PhabricatorUser, PhabricatorFile>|null
++   * @param string|null $mood Mood key (PhabricatorUserMood), or null.
++   * @return list|null User, file and the mood the file is for (null for
++   *   the profile picture), or null without a picture.
+    * @task mail
+    */
+-  private function loadMailImageFile($user_phid) {
+-    if (array_key_exists($user_phid, $this->mailImageFiles)) {
+-      return $this->mailImageFiles[$user_phid];
++  private function loadMailImageFile($user_phid, $mood = null) {
++    if ($mood !== null && !PhabricatorUserMood::isValidMood($mood)) {
++      $mood = null;
++    }
++
++    $cache_key = $user_phid.':'.$mood;
++    if (array_key_exists($cache_key, $this->mailImageFiles)) {
++      return $this->mailImageFiles[$cache_key];
+     }
+ 
+     $viewer = PhabricatorUser::getOmnipotentUser();
+@@ -4131,7 +4158,17 @@ abstract class PhabricatorApplicationTransactionEditor
+       ->setViewer($viewer)
+       ->withPHIDs(array($user_phid))
+       ->executeOne();
+-    if ($user) {
++    if ($user && $mood !== null) {
++      $mood_files = PhabricatorUserMoodImage::loadImageFiles(
++        $viewer,
++        array($user_phid),
++        $mood);
++      if (isset($mood_files[$user_phid])) {
++        $result = array($user, $mood_files[$user_phid], $mood);
++      }
++    }
++
++    if ($user && !$result) {
+       $file_phids = array_filter(
+         array(
+           $user->getProfileImagePHID(),
+@@ -4145,14 +4182,14 @@ abstract class PhabricatorApplicationTransactionEditor
+         $files = mpull($files, null, 'getPHID');
+         foreach ($file_phids as $file_phid) {
+           if (isset($files[$file_phid])) {
+-            $result = array($user, $files[$file_phid]);
++            $result = array($user, $files[$file_phid], null);
+             break;
+           }
+         }
+       }
+     }
+ 
+-    $this->mailImageFiles[$user_phid] = $result;
++    $this->mailImageFiles[$cache_key] = $result;
+     return $result;
+   }
+ 
+diff --git a/src/applications/transactions/storage/PhabricatorApplicationTransaction.php b/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
+index b0eae3abbe..2376447e11 100644
+--- a/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
++++ b/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
+@@ -853,6 +853,16 @@ abstract class PhabricatorApplicationTransaction
+     return $this->getTitleForMailWithRenderingTarget(self::TARGET_TEXT);
+   }
+ 
++  /**
++   * A mood of the author for this transaction (a key of PhabricatorUserMood):
++   * mail then shows the author's picture for it, if there is one.
++   *
++   * @return string|null Mood key, or null for the profile picture.
++   */
++  public function getMailMood() {
++    return null;
++  }
++
+   public function getTitleForHTMLMail() {
+     // TODO: For now, rendering this with TARGET_HTML generates links with
+     // bad targets ("/x/y/" instead of "https://dev.example.com/x/y/"). Throw
+diff --git a/src/applications/transactions/storage/PhabricatorModularTransaction.php b/src/applications/transactions/storage/PhabricatorModularTransaction.php
+index 10759ecabc..74f2927425 100644
+--- a/src/applications/transactions/storage/PhabricatorModularTransaction.php
++++ b/src/applications/transactions/storage/PhabricatorModularTransaction.php
+@@ -134,6 +134,10 @@ abstract class PhabricatorModularTransaction
+     return parent::shouldHideForMail($xactions);
+   }
+ 
++  final public function getMailMood() {
++    return $this->getTransactionImplementation()->getMailMood();
++  }
++
+   final public function shouldHideForNotifications() {
+     $hide = $this->getTransactionImplementation()->shouldHideForNotifications();
+ 
+diff --git a/src/applications/transactions/storage/PhabricatorModularTransactionType.php b/src/applications/transactions/storage/PhabricatorModularTransactionType.php
+index 721e691dd1..4f41202b82 100644
+--- a/src/applications/transactions/storage/PhabricatorModularTransactionType.php
++++ b/src/applications/transactions/storage/PhabricatorModularTransactionType.php
+@@ -80,6 +80,15 @@ abstract class PhabricatorModularTransactionType
+     return null;
+   }
+ 
++  /**
++   * See PhabricatorApplicationTransaction::getMailMood().
++   *
++   * @return string|null Mood key (PhabricatorUserMood), or null.
++   */
++  public function getMailMood() {
++    return null;
++  }
++
+   public function shouldHideForNotifications() {
+     return null;
+   }
+-- 
+2.47.3
+

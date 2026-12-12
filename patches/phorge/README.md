@@ -647,3 +647,38 @@ Upstream candidate: yes (no local assumptions).
 
 Verification (local test instance): `user.search` lists `blurb` for users
 with and without a blurb.
+
+### `036`–`038`: author pictures in notification mail
+
+HTML notification mail shows the picture of whoever wrote, so one sees at a
+glance who it is from.
+
+- `036-support-inline-mail-attachments.patch`: mail attachments may carry a
+  content ID and are then shown by the HTML body as `cid:<ID>` (inline
+  images). They travel only with an HTML body. The PHPMailer mailers
+  (sendmail, SMTP) send them as `multipart/alternative` (text,
+  `multipart/related` (HTML, images)), inside `multipart/mixed` when there
+  are ordinary attachments too; the bundled PHPMailer gains
+  `AddStringEmbeddedImage()` and these message types. Other mailers report
+  `supportsInlineAttachments() = false`: the body then points at the
+  attachment's fallback URI. An attachment may send an existing file
+  (`setSourceFile()`, like a profile picture) instead of a copy; the mail
+  does not own it, so mail garbage collection (90 days) never destroys
+  profile pictures. Unit test `testInlineAttachments`.
+  Upstream candidate: yes.
+- `037-show-author-picture-in-html-mail.patch`: the transaction editor puts
+  the author's picture (profile picture, else the generated default) left
+  of the mail header and of each further comment header, 32 px, embedded
+  via 036. Needs 036. Upstream candidate: yes.
+- `038-show-author-mood-picture-in-html-mail.patch`: a transaction may name
+  a mood of its author (`getMailMood()`, modular transaction types too);
+  mail then shows the picture for that mood (031) and names the mood in the
+  picture's title. Needs 031, 037. Local. The agent threads' review
+  transaction returns the review's mood.
+
+Verification (local test instance `agt`): comment mail on a task rendered
+through the sendmail adapter has the expected MIME tree and the profile
+picture as an inline part; a review with mood "thinking" embeds the mood
+picture; with a mailer lacking inline support the `<img>` points at the file
+URI and no image part is sent. Unit tests for metamta, transactions, people
+and maniphest pass (40).
