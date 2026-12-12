@@ -29163,7 +29163,7 @@ msgid ""
 "Configure blueprints so Drydock can build resources, like hosts and working "
 "copies."
 msgstr ""
-"Blueprints so konfigurieren, dass Drydock Ressourcen wie Hosts und Working "
+"Blaupausen so konfigurieren, dass Drydock Ressourcen wie Hosts und Working "
 "Copies erstellen kann."
 
 msgid "View and manage resources Drydock has built, like hosts."
@@ -54555,7 +54555,7 @@ msgstr "Repository-Status „%s\" ist ungültig. Gültige Status sind: %s."
 
 msgid "%s changed %s automation blueprint(s), added %s: %s; removed %s: %s."
 msgstr ""
-"%s hat %s Automatisierungs-Blueprint(s) geändert, %s hinzugefügt: %s; %s "
+"%s hat %s Automatisierungs-Blaupause(n) geändert, %s hinzugefügt: %s; %s "
 "entfernt: %s."
 
 
@@ -54573,7 +54573,7 @@ msgstr "%s hat %s Automatisierungs-Blaupause(n) entfernt: %s."
 msgid ""
 "Some of the selected automation blueprints are invalid or restricted: %s."
 msgstr ""
-"Einige der ausgewählten Automatisierungs-Blueprints sind ungültig oder "
+"Einige der ausgewählten Automatisierungs-Blaupausen sind ungültig oder "
 "eingeschränkt: %s."
 
 #, php-format
