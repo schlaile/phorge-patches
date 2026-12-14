@@ -758,3 +758,12 @@ for what they write. Upstream candidate together with 037/038/042.
 Verification: on develop, extraction from a raw Conduit list (mood taken
 out, others kept, unknown mood rejected) and getMailMood() of a status and
 a comment transaction with and without the metadata.
+
+### `045-discarding-mood-for-wontfix.patch`
+
+Builds on 042/043: a new mood "discarding" ("Out with it.", German
+"Wegwerfen" / "Weg damit.") that users can upload a picture for; tasks
+closed as "wontfix" carry it instead of "grumpy". German strings in the PO.
+
+Verification: on develop against the production status config, "wontfix"
+yields "discarding" and the German mood name resolves.

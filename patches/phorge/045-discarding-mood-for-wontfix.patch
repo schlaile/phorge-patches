@@ -1,0 +1,67 @@
+From e646800fdb7a054322d18930e7bb2de256f2a7c2 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Mon, 14 Dec 2026 20:31:03 +0100
+Subject: [PATCH] Users: add a "discarding" mood, used for wontfix
+
+Closing a task as "wontfix" now carries "discarding" ("Out with it.")
+instead of "grumpy": dropping a task is a decision, not a complaint.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../maniphest/config/PhabricatorManiphestConfigOptions.php   | 2 +-
+ src/applications/maniphest/constants/ManiphestTaskStatus.php | 2 +-
+ src/applications/people/mood/PhabricatorUserMood.php         | 5 +++++
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+index 9899ec797b..60106abfec 100644
+--- a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
++++ b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+@@ -221,7 +221,7 @@ The keys you can provide in a specification are:
+     this status (one of the mood pictures users can upload, like "happy" or
+     "grumpy"); mail then shows the author's picture for it. Without it, the
+     default closed status is "happy", duplicates "facepalm", "wontfix"
+-    "grumpy", "invalid" "surprised" and "spite" "angry".
++    "discarding", "invalid" "surprised" and "spite" "angry".
+   - `mfa` //Optional bool.// Require all edits to this task to be signed with
+     multi-factor authentication.
+ 
+diff --git a/src/applications/maniphest/constants/ManiphestTaskStatus.php b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+index e387c3eeb9..08ceaeae51 100644
+--- a/src/applications/maniphest/constants/ManiphestTaskStatus.php
++++ b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+@@ -208,7 +208,7 @@ final class ManiphestTaskStatus extends ManiphestConstants {
+     }
+ 
+     $defaults = array(
+-      'wontfix' => PhabricatorUserMood::GRUMPY,
++      'wontfix' => PhabricatorUserMood::DISCARDING,
+       'invalid' => PhabricatorUserMood::SURPRISED,
+       'spite' => PhabricatorUserMood::ANGRY,
+     );
+diff --git a/src/applications/people/mood/PhabricatorUserMood.php b/src/applications/people/mood/PhabricatorUserMood.php
+index 9329475405..82b36b7f3e 100644
+--- a/src/applications/people/mood/PhabricatorUserMood.php
++++ b/src/applications/people/mood/PhabricatorUserMood.php
+@@ -18,6 +18,7 @@ final class PhabricatorUserMood extends Phobject {
+   const SURPRISED = 'surprised';
+   const SLEEPING = 'sleeping';
+   const FACEPALM = 'facepalm';
++  const DISCARDING = 'discarding';
+ 
+   /**
+    * @return map<string, map<string, string>> key => name, description
+@@ -64,6 +65,10 @@ final class PhabricatorUserMood extends Phobject {
+         'name' => pht('Facepalm'),
+         'description' => pht('That already existed.'),
+       ),
++      self::DISCARDING => array(
++        'name' => pht('Discarding'),
++        'description' => pht('Out with it.'),
++      ),
+     );
+   }
+ 
+-- 
+2.47.3
+

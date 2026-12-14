@@ -72356,6 +72356,14 @@ msgstr "Facepalm"
 msgid "That already existed."
 msgstr "Gab's doch schon."
 
+#: src/applications/people/mood/PhabricatorUserMood.php:69
+msgid "Discarding"
+msgstr "Wegwerfen"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:70
+msgid "Out with it."
+msgstr "Weg damit."
+
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
 msgid "Done (inline comment)"
