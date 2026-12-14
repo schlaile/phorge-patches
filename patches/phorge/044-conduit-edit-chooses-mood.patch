@@ -1,0 +1,138 @@
+From 27d906c0500de2dc063d788d64618d84d67a7f80 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Mon, 14 Dec 2026 20:21:51 +0100
+Subject: [PATCH] Transactions: let a Conduit edit choose the author's mood for
+ mail
+
+A pseudo-transaction {"type": "mood", "value": "<mood>"} in any
+*.edit Conduit call sets the mood for the whole edit; it is stored as
+transaction metadata and wins over the mood of the transaction type
+(like the status mood when closing a task). Bots can so pick the
+picture that fits what they write.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../editengine/PhabricatorEditEngine.php      | 41 +++++++++++++++++++
+ .../PhabricatorApplicationTransaction.php     | 17 ++++++++
+ .../storage/PhabricatorModularTransaction.php |  4 ++
+ 3 files changed, 62 insertions(+)
+
+diff --git a/src/applications/transactions/editengine/PhabricatorEditEngine.php b/src/applications/transactions/editengine/PhabricatorEditEngine.php
+index 31ed181fdb..5c5f4718ab 100644
+--- a/src/applications/transactions/editengine/PhabricatorEditEngine.php
++++ b/src/applications/transactions/editengine/PhabricatorEditEngine.php
+@@ -2159,6 +2159,7 @@ abstract class PhabricatorEditEngine
+     }
+ 
+     $raw_xactions = $this->getRawConduitTransactions($request);
++    list($raw_xactions, $mood) = $this->extractConduitMood($raw_xactions);
+ 
+     $identifier = $request->getValue('objectIdentifier');
+     if ($identifier) {
+@@ -2196,6 +2197,14 @@ abstract class PhabricatorEditEngine
+       $types,
+       $template);
+ 
++    if ($mood !== null) {
++      foreach ($xactions as $xaction) {
++        $xaction->setMetadataValue(
++          PhabricatorApplicationTransaction::METADATA_MAIL_MOOD,
++          $mood);
++      }
++    }
++
+     $editor = $object->getApplicationTransactionEditor()
+       ->setActor($viewer)
+       ->setContentSource($request->newContentSource())
+@@ -2223,6 +2232,38 @@ abstract class PhabricatorEditEngine
+     );
+   }
+ 
++  /**
++   * A pseudo-transaction `{"type": "mood", "value": "<mood key>"}` in a
++   * Conduit edit sets the mood of the author for the whole edit (a key of
++   * PhabricatorUserMood): mail then shows their picture for it. It is not
++   * an edit of its own and works with any EditEngine.
++   *
++   * @param list<map<string, wild>> $xactions Raw Conduit transactions.
++   * @return pair<list<map<string, wild>>, string|null> The others, mood.
++   * @task conduit
++   */
++  private function extractConduitMood(array $xactions) {
++    $mood = null;
++    foreach ($xactions as $key => $xaction) {
++      if ($xaction['type'] !== 'mood') {
++        continue;
++      }
++      $value = $xaction['value'];
++      if (!is_string($value) || !PhabricatorUserMood::isValidMood($value)) {
++        throw new Exception(
++          pht(
++            'Transaction with key "%s" has invalid mood "%s". Valid moods '.
++            'are: %s.',
++            $key,
++            phutil_string_cast(is_string($value) ? $value : gettype($value)),
++            implode(', ', array_keys(PhabricatorUserMood::getMoods()))));
++      }
++      $mood = $value;
++      unset($xactions[$key]);
++    }
++    return array(array_values($xactions), $mood);
++  }
++
+   private function getRawConduitTransactions(ConduitAPIRequest $request) {
+     $transactions_key = 'transactions';
+ 
+diff --git a/src/applications/transactions/storage/PhabricatorApplicationTransaction.php b/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
+index 2376447e11..33ca854a21 100644
+--- a/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
++++ b/src/applications/transactions/storage/PhabricatorApplicationTransaction.php
+@@ -9,6 +9,9 @@ abstract class PhabricatorApplicationTransaction
+   const TARGET_TEXT = 'text';
+   const TARGET_HTML = 'html';
+ 
++  // A mood of the author chosen for a whole edit (see getMailMood()).
++  const METADATA_MAIL_MOOD = 'mail.mood';
++
+   protected $phid;
+   protected $objectPHID;
+   protected $authorPHID;
+@@ -860,6 +863,20 @@ abstract class PhabricatorApplicationTransaction
+    * @return string|null Mood key, or null for the profile picture.
+    */
+   public function getMailMood() {
++    return $this->getMailMoodFromMetadata();
++  }
++
++  /**
++   * A mood chosen for the whole edit (Conduit pseudo-transaction "mood"),
++   * if any: it wins over the mood of the transaction type.
++   *
++   * @return string|null Mood key.
++   */
++  final protected function getMailMoodFromMetadata() {
++    $mood = $this->getMetadataValue(self::METADATA_MAIL_MOOD);
++    if (is_string($mood) && PhabricatorUserMood::isValidMood($mood)) {
++      return $mood;
++    }
+     return null;
+   }
+ 
+diff --git a/src/applications/transactions/storage/PhabricatorModularTransaction.php b/src/applications/transactions/storage/PhabricatorModularTransaction.php
+index 74f2927425..41b19fd5da 100644
+--- a/src/applications/transactions/storage/PhabricatorModularTransaction.php
++++ b/src/applications/transactions/storage/PhabricatorModularTransaction.php
+@@ -135,6 +135,10 @@ abstract class PhabricatorModularTransaction
+   }
+ 
+   final public function getMailMood() {
++    $mood = $this->getMailMoodFromMetadata();
++    if ($mood !== null) {
++      return $mood;
++    }
+     return $this->getTransactionImplementation()->getMailMood();
+   }
+ 
+-- 
+2.47.3
+

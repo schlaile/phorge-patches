@@ -745,3 +745,16 @@ upload a picture for; tasks closed as duplicates carry it instead of
 
 Verification: on develop against the production status config, the duplicate
 status yields "facepalm" and the mood name resolves.
+
+### `044-conduit-edit-chooses-mood.patch`
+
+A pseudo-transaction `{"type": "mood", "value": "<mood>"}` in any `*.edit`
+Conduit call sets the author's mood for the whole edit. It is stored as
+transaction metadata (`mail.mood`) on every transaction of the edit and wins
+over the mood of the transaction type (042: status when closing). An unknown
+mood is rejected. Bots (the review queens) let their model choose the picture
+for what they write. Upstream candidate together with 037/038/042.
+
+Verification: on develop, extraction from a raw Conduit list (mood taken
+out, others kept, unknown mood rejected) and getMailMood() of a status and
+a comment transaction with and without the metadata.
