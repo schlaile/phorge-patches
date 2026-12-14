@@ -767,3 +767,14 @@ closed as "wontfix" carry it instead of "grumpy". German strings in the PO.
 
 Verification: on develop against the production status config, "wontfix"
 yields "discarding" and the German mood name resolves.
+
+### `046-mood-editor-stay-and-preview-sizes.patch`
+
+The mood picture editor (038) returned to the profile after saving; it now
+reloads itself with a notice ("Done" leads back to the profile). Hovering a
+picture shows it at the sizes it is used at: 50px, 75px (mail) and large
+(200px; the stored picture is the 400px profile transform). New CSS resource
+`people-moods-css` (celerity map updated). German strings in the PO.
+
+Verification: on develop, the preview markup rendered and the compiled CSS
+served (variables resolved); the redirect and hover by Peter in the browser.

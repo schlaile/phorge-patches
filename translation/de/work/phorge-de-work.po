@@ -72364,6 +72364,14 @@ msgstr "Wegwerfen"
 msgid "Out with it."
 msgstr "Weg damit."
 
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php
+msgid "Mood pictures saved."
+msgstr "Stimmungsbilder gespeichert."
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php
+msgid "Large"
+msgstr "Groß"
+
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
 msgid "Done (inline comment)"
