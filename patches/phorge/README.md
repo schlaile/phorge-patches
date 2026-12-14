@@ -722,3 +722,17 @@ Verification: header and crumbs of month and day view rendered against the
 production database in a throwaway copy, with and without year/month/day in
 the URL; before "August 2015" / "Fri, August 28th", after "December 2026" /
 "Sat, December 12th", explicit URLs unchanged.
+
+### `042-maniphest-mood-picture-when-closing.patch`
+
+Builds on 038: closing a task carries a mood of the author for the new status,
+so mail shows the matching mood picture (the default closed status "happy",
+duplicates "pleased", "wontfix" "grumpy", "invalid" "surprised", "spite"
+"angry"; reopening and other changes none). A status can set it with the new
+optional `mood` key in `maniphest.statuses`, validated against the mood keys.
+Merging as a duplicate in the UI gets the mood of the duplicate status.
+Upstream candidate together with 037/038.
+
+Verification: validation of a known and an unknown `mood` value; on develop
+against the production status config, the mood per status and of a status
+transaction open → resolved ("happy") and resolved → open (none).

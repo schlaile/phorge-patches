@@ -1,0 +1,164 @@
+From df6fa8f15ce1d16f31de7d9596ed118e6de349ab Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Mon, 14 Dec 2026 15:19:21 +0100
+Subject: [PATCH] Maniphest: show a mood picture in mail when a task is closed
+
+Closing a task now carries a mood of the author for the new status:
+the default closed status is "happy", duplicates "pleased", "wontfix"
+"grumpy", "invalid" "surprised" and "spite" "angry". Statuses can
+configure it with the new optional "mood" key. Mail then shows the
+author's mood picture, if they have one, and the profile picture
+otherwise.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../PhabricatorManiphestConfigOptions.php     |  5 ++
+ .../constants/ManiphestTaskStatus.php         | 47 +++++++++++++++++++
+ .../__tests__/ManiphestTaskStatusTestCase.php |  7 +++
+ .../ManiphestTaskMergedIntoTransaction.php    |  5 ++
+ .../ManiphestTaskStatusTransaction.php        | 13 +++++
+ 5 files changed, 77 insertions(+)
+
+diff --git a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+index 8ed688ab43..e21cb12427 100644
+--- a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
++++ b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+@@ -217,6 +217,11 @@ The keys you can provide in a specification are:
+   - `locked` //Optional string.// Lock tasks in this status. Specify "comments"
+     to lock comments (users who can edit the task may override this lock).
+     Specify "edits" to prevent anyone except the task owner from making edits.
++  - `mood` //Optional string.// Mood of the author when closing a task with
++    this status (one of the mood pictures users can upload, like "happy" or
++    "grumpy"); mail then shows the author's picture for it. Without it, the
++    default closed status is "happy", duplicates "pleased", "wontfix"
++    "grumpy", "invalid" "surprised" and "spite" "angry".
+   - `mfa` //Optional bool.// Require all edits to this task to be signed with
+     multi-factor authentication.
+ 
+diff --git a/src/applications/maniphest/constants/ManiphestTaskStatus.php b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+index e6cae75ca1..a513d04bec 100644
+--- a/src/applications/maniphest/constants/ManiphestTaskStatus.php
++++ b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+@@ -180,6 +180,41 @@ final class ManiphestTaskStatus extends ManiphestConstants {
+     return self::getStatusAttribute($status, 'transaction.color');
+   }
+ 
++  /**
++   * Mood of the author when closing a task with this status (a key of
++   * PhabricatorUserMood): mail then shows the author's picture for it.
++   * Configured with "mood"; otherwise a default for the special and the
++   * standard closed statuses.
++   *
++   * @param string $status Status constant.
++   * @return string|null Mood key, or null for none.
++   */
++  public static function getStatusMood($status) {
++    $mood = self::getStatusAttribute($status, 'mood');
++    if ($mood !== null) {
++      return PhabricatorUserMood::isValidMood($mood) ? $mood : null;
++    }
++
++    if (self::isOpenStatus($status)) {
++      return null;
++    }
++
++    $special = self::getStatusAttribute($status, 'special');
++    if ($special === self::SPECIAL_DUPLICATE) {
++      return PhabricatorUserMood::PLEASED;
++    }
++    if ($special === self::SPECIAL_CLOSED) {
++      return PhabricatorUserMood::HAPPY;
++    }
++
++    $defaults = array(
++      'wontfix' => PhabricatorUserMood::GRUMPY,
++      'invalid' => PhabricatorUserMood::SURPRISED,
++      'spite' => PhabricatorUserMood::ANGRY,
++    );
++    return idx($defaults, $status);
++  }
++
+   public static function isDisabledStatus($status) {
+     return self::getStatusAttribute($status, 'disabled');
+   }
+@@ -295,7 +330,19 @@ final class ManiphestTaskStatus extends ManiphestConstants {
+           'claim' => 'optional bool',
+           'locked' => 'optional bool|string',
+           'mfa' => 'optional bool',
++          'mood' => 'optional string',
+         ));
++
++      $mood = idx($value, 'mood');
++      if ($mood !== null && !PhabricatorUserMood::isValidMood($mood)) {
++        throw new Exception(
++          pht(
++            'Task status ("%s") has unrecognized value for "mood" '.
++            'configuration ("%s"). Supported values are: %s.',
++            $key,
++            $mood,
++            implode(', ', array_keys(PhabricatorUserMood::getMoods()))));
++      }
+     }
+ 
+     // Supported values are "comments" or "edits". For backward compatibility,
+diff --git a/src/applications/maniphest/constants/__tests__/ManiphestTaskStatusTestCase.php b/src/applications/maniphest/constants/__tests__/ManiphestTaskStatusTestCase.php
+index 140c86d6dd..64dae6ecf4 100644
+--- a/src/applications/maniphest/constants/__tests__/ManiphestTaskStatusTestCase.php
++++ b/src/applications/maniphest/constants/__tests__/ManiphestTaskStatusTestCase.php
+@@ -55,6 +55,13 @@ final class ManiphestTaskStatusTestCase extends PhabricatorTestCase {
+     );
+     $this->assertConfigValid(true, pht('Minimal Valid Config'), $valid);
+ 
++    // A known mood is fine, an unknown one raises.
++    $mood = $valid;
++    $mood['closed']['mood'] = 'happy';
++    $this->assertConfigValid(true, pht('Known Mood'), $mood);
++    $mood['closed']['mood'] = 'gleeful';
++    $this->assertConfigValid(false, pht('Unknown Mood'), $mood);
++
+     // We should raise on a bad key.
+     $bad_key = $valid;
+     $bad_key['!'] = array('name' => pht('Exclaim'));
+diff --git a/src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php b/src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php
+index 8fb4505a15..072d9603b5 100644
+--- a/src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php
++++ b/src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php
+@@ -13,6 +13,11 @@ final class ManiphestTaskMergedIntoTransaction
+     $this->updateStatus($object, ManiphestTaskStatus::getDuplicateStatus());
+   }
+ 
++  public function getMailMood() {
++    return ManiphestTaskStatus::getStatusMood(
++      ManiphestTaskStatus::getDuplicateStatus());
++  }
++
+   public function getActionName() {
+     return pht('Merged');
+   }
+diff --git a/src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php b/src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php
+index 9a4a4ef0e8..aadea01a3b 100644
+--- a/src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php
++++ b/src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php
+@@ -25,6 +25,19 @@ final class ManiphestTaskStatusTransaction
+     return 130;
+   }
+ 
++  /**
++   * Closing a task shows the author's mood picture for the new status in
++   * mail (see ManiphestTaskStatus::getStatusMood()).
++   */
++  public function getMailMood() {
++    $old = $this->getOldValue();
++    $new = $this->getNewValue();
++    if ($old === null || ManiphestTaskStatus::isClosedStatus($old)) {
++      return null;
++    }
++    return ManiphestTaskStatus::getStatusMood($new);
++  }
++
+   public function getActionName() {
+     $old = $this->getOldValue();
+     $new = $this->getNewValue();
+-- 
+2.47.3
+
