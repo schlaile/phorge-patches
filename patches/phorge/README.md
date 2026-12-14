@@ -736,3 +736,12 @@ Upstream candidate together with 037/038.
 Verification: validation of a known and an unknown `mood` value; on develop
 against the production status config, the mood per status and of a status
 transaction open → resolved ("happy") and resolved → open (none).
+
+### `043-facepalm-mood-for-duplicates.patch`
+
+Builds on 042: a new mood "facepalm" ("That already existed.") that users can
+upload a picture for; tasks closed as duplicates carry it instead of
+"pleased". German strings in the PO. Upstream candidate together with 042.
+
+Verification: on develop against the production status config, the duplicate
+status yields "facepalm" and the mood name resolves.

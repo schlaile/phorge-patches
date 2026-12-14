@@ -1,0 +1,68 @@
+From 0289577eb26f22462642dffe68e6e305d9ba32ab Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Mon, 14 Dec 2026 19:28:22 +0100
+Subject: [PATCH] Users: add a "facepalm" mood, used for duplicates
+
+A task closed as a duplicate now carries "facepalm" ("That already
+existed.") instead of "pleased": tidying up a duplicate is no reason
+to look pleased.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../maniphest/config/PhabricatorManiphestConfigOptions.php   | 2 +-
+ src/applications/maniphest/constants/ManiphestTaskStatus.php | 2 +-
+ src/applications/people/mood/PhabricatorUserMood.php         | 5 +++++
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+index e21cb12427..9899ec797b 100644
+--- a/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
++++ b/src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php
+@@ -220,7 +220,7 @@ The keys you can provide in a specification are:
+   - `mood` //Optional string.// Mood of the author when closing a task with
+     this status (one of the mood pictures users can upload, like "happy" or
+     "grumpy"); mail then shows the author's picture for it. Without it, the
+-    default closed status is "happy", duplicates "pleased", "wontfix"
++    default closed status is "happy", duplicates "facepalm", "wontfix"
+     "grumpy", "invalid" "surprised" and "spite" "angry".
+   - `mfa` //Optional bool.// Require all edits to this task to be signed with
+     multi-factor authentication.
+diff --git a/src/applications/maniphest/constants/ManiphestTaskStatus.php b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+index a513d04bec..e387c3eeb9 100644
+--- a/src/applications/maniphest/constants/ManiphestTaskStatus.php
++++ b/src/applications/maniphest/constants/ManiphestTaskStatus.php
+@@ -201,7 +201,7 @@ final class ManiphestTaskStatus extends ManiphestConstants {
+ 
+     $special = self::getStatusAttribute($status, 'special');
+     if ($special === self::SPECIAL_DUPLICATE) {
+-      return PhabricatorUserMood::PLEASED;
++      return PhabricatorUserMood::FACEPALM;
+     }
+     if ($special === self::SPECIAL_CLOSED) {
+       return PhabricatorUserMood::HAPPY;
+diff --git a/src/applications/people/mood/PhabricatorUserMood.php b/src/applications/people/mood/PhabricatorUserMood.php
+index 91970eec7d..9329475405 100644
+--- a/src/applications/people/mood/PhabricatorUserMood.php
++++ b/src/applications/people/mood/PhabricatorUserMood.php
+@@ -17,6 +17,7 @@ final class PhabricatorUserMood extends Phobject {
+   const ANGRY = 'angry';
+   const SURPRISED = 'surprised';
+   const SLEEPING = 'sleeping';
++  const FACEPALM = 'facepalm';
+ 
+   /**
+    * @return map<string, map<string, string>> key => name, description
+@@ -59,6 +60,10 @@ final class PhabricatorUserMood extends Phobject {
+         'name' => pht('Sleeping'),
+         'description' => pht('Inactive or away.'),
+       ),
++      self::FACEPALM => array(
++        'name' => pht('Facepalm'),
++        'description' => pht('That already existed.'),
++      ),
+     );
+   }
+ 
+-- 
+2.47.3
+

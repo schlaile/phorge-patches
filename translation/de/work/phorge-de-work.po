@@ -72348,6 +72348,14 @@ msgstr "Schlafend"
 msgid "Inactive or away."
 msgstr "Inaktiv oder abwesend."
 
+#: src/applications/people/mood/PhabricatorUserMood.php:64
+msgid "Facepalm"
+msgstr "Facepalm"
+
+#: src/applications/people/mood/PhabricatorUserMood.php:65
+msgid "That already existed."
+msgstr "Gab's doch schon."
+
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
 msgid "Done (inline comment)"
