@@ -72372,6 +72372,78 @@ msgstr "Stimmungsbilder gespeichert."
 msgid "Large"
 msgstr "Groß"
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Edit Table"
+msgstr "Tabelle bearbeiten"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Insert Table"
+msgstr "Tabelle einfügen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Apply"
+msgstr "Übernehmen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Row:"
+msgstr "Zeile:"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Column:"
+msgstr "Spalte:"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Insert Row Above"
+msgstr "Zeile darüber einfügen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Insert Row Below"
+msgstr "Zeile darunter einfügen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Move Row Up"
+msgstr "Zeile nach oben"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Move Row Down"
+msgstr "Zeile nach unten"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Delete Row"
+msgstr "Zeile löschen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Insert Column Left"
+msgstr "Spalte links einfügen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Insert Column Right"
+msgstr "Spalte rechts einfügen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Move Column Left"
+msgstr "Spalte nach links"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Move Column Right"
+msgstr "Spalte nach rechts"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Delete Column"
+msgstr "Spalte löschen"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "First Row Is Header"
+msgstr "Erste Zeile ist Kopfzeile"
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "A \"|\" in a cell would start a new cell; it becomes \"/\"."
+msgstr "Ein „|“ in einer Zelle würde eine neue Zelle beginnen; er wird zu „/“."
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php
+msgid "Tab: next cell. Enter: cell below. Ctrl+Enter: apply. Escape: cancel."
+msgstr "Tab: nächste Zelle. Enter: Zelle darunter. Strg+Enter: übernehmen. Esc: abbrechen."
+
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:317
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:322
 msgid "Done (inline comment)"

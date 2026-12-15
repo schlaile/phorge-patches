@@ -778,3 +778,25 @@ picture shows it at the sizes it is used at: 50px, 75px (mail) and large
 
 Verification: on develop, the preview markup rendered and the compiled CSS
 served (variables resolved); the redirect and hover by Peter in the browser.
+
+### `047-remarkup-table-editor.patch`
+
+Edit "| a | b |" tables in a grid dialog instead of as text. With the cursor
+in a table, the toolbar's table button is highlighted ("Edit Table") and
+opens a grid: insert, move and delete rows and columns, toggle the header
+row, Tab/Enter/Ctrl+Enter/Escape. Applying replaces just the table block,
+padded so the columns line up; a "|" in a cell outside a link becomes "/"
+(the dialog warns). Inserted as typing, so undo works. Without a table at
+the cursor the button opens the dialog for a new table (or for the
+selection, split by lines and tabs). New JS `phabricator-remarkup-table-editor`
+and CSS `phabricator-remarkup-table-editor-css` (celerity map updated); the
+dialog is above the fullscreen editor (z-index.css). German strings in the
+PO. Upstream candidate.
+
+Verification: in a local testenv instance with headless Chromium, English
+and German: highlight on/off by cursor, editing an existing table (link
+cells kept, "|" warning, Tab adds a row, Ctrl+Enter), browser undo restores
+the text, new table as its own block mid-paragraph, Escape in fullscreen
+mode, every row/column action, header toggle, and a 31-row, 9-column table
+from the wiki; parse/format round trips of three wiki tables under Node.
+The table button is hidden on phones and tablets ("nodevice", as before).
