@@ -1,7 +1,7 @@
 From e3ed0cfb01a5f421542eb024d632d2ff99b0ab20 Mon Sep 17 00:00:00 2001
 From: Jean Claude <jean@schlaile.de>
 Date: Wed, 16 Dec 2026 17:55:43 +0100
-Subject: [PATCH 1/3] Conpherence: let applications add panels below the
+Subject: [PATCH 1/4] Conpherence: let applications add panels below the
  participants
 
 ConpherenceParticipantPanelExtension lets an application show what
@@ -152,7 +152,7 @@ index 42ed005c5a..ba68bcabb8 100644
 From 76420fd76869211d633b4b1d48f974103a84b529 Mon Sep 17 00:00:00 2001
 From: Jean Claude <jean@schlaile.de>
 Date: Wed, 16 Dec 2026 18:50:10 +0100
-Subject: [PATCH 2/3] Conpherence: style panels below the participants
+Subject: [PATCH 2/4] Conpherence: style panels below the participants
 
 Give application panels a separator and entries of their own (picture,
 title, a grey details line), so they do not inherit the floats of the
@@ -257,7 +257,7 @@ index 2920582bba..b4e13b97d2 100644
 From ee960b40c226f436afb4f7dc80fff37de45f4933 Mon Sep 17 00:00:00 2001
 From: Jean Claude <jean@schlaile.de>
 Date: Wed, 16 Dec 2026 19:01:03 +0100
-Subject: [PATCH 3/3] Conpherence: group headers in participant panels
+Subject: [PATCH 3/4] Conpherence: group headers in participant panels
 
 Panels can group their entries under a small header (panel-group,
 panel-group-title), for example by task.
@@ -325,6 +325,70 @@ index b4e13b97d2..ae907e1ee2 100644
  .conpherence-participant-panel .panel-empty {
    padding: 4px 8px 4px 12px;
    color: {$lightgreytext};
+-- 
+2.47.3
+
+
+From 65fc1ad438deed828299b9a594c8feb55517963a Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Wed, 16 Dec 2026 19:04:32 +0100
+Subject: [PATCH 4/4] Conpherence: subtitles in panel group headers
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ resources/celerity/map.php                                 | 6 +++---
+ .../rsrc/css/application/conpherence/participant-pane.css  | 7 +++++++
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/resources/celerity/map.php b/resources/celerity/map.php
+index 44483b456a..b712e10ede 100644
+--- a/resources/celerity/map.php
++++ b/resources/celerity/map.php
+@@ -7,7 +7,7 @@
+  */
+ return array(
+   'names' => array(
+-    'conpherence.pkg.css' => '174cf6fa',
++    'conpherence.pkg.css' => 'a880b8f9',
+     'conpherence.pkg.js' => 'b9c54e6f',
+     'core.pkg.css' => 'a6e66f91',
+     'core.pkg.js' => '0de90e1a',
+@@ -52,7 +52,7 @@ return array(
+     'rsrc/css/application/conpherence/menu.css' => '4de921e1',
+     'rsrc/css/application/conpherence/message-pane.css' => '657c0ad1',
+     'rsrc/css/application/conpherence/notification.css' => '85c48def',
+-    'rsrc/css/application/conpherence/participant-pane.css' => 'e750d3dc',
++    'rsrc/css/application/conpherence/participant-pane.css' => '1f9df10a',
+     'rsrc/css/application/conpherence/transaction.css' => '3a3f5e7e',
+     'rsrc/css/application/contentsource/content-source-view.css' => 'cdf0d579',
+     'rsrc/css/application/countdown/timer.css' => '0aaf8a98',
+@@ -487,7 +487,7 @@ return array(
+     'conpherence-menu-css' => '4de921e1',
+     'conpherence-message-pane-css' => '657c0ad1',
+     'conpherence-notification-css' => '85c48def',
+-    'conpherence-participant-pane-css' => 'e750d3dc',
++    'conpherence-participant-pane-css' => '1f9df10a',
+     'conpherence-thread-manager' => '3b255926',
+     'conpherence-transaction-css' => '3a3f5e7e',
+     'd3' => '5a9c33af',
+diff --git a/webroot/rsrc/css/application/conpherence/participant-pane.css b/webroot/rsrc/css/application/conpherence/participant-pane.css
+index ae907e1ee2..067a84bbd6 100644
+--- a/webroot/rsrc/css/application/conpherence/participant-pane.css
++++ b/webroot/rsrc/css/application/conpherence/participant-pane.css
+@@ -148,6 +148,13 @@
+   color: {$darkbluetext};
+   font-size: {$smallerfontsize};
+   font-weight: bold;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.conpherence-participant-panel .panel-group-title .panel-group-subtitle {
++  font-weight: normal;
+ }
+ 
+ .conpherence-participant-panel .panel-group .panel-entry {
 -- 
 2.47.3
 

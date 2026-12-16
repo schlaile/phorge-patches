@@ -833,7 +833,7 @@ null to show nothing. CSS for a separator and panel entries of their own
 (`panel-entry` with picture, title and a grey details line, `panel-empty`),
 so panels do not inherit the floats of the participant entries. First
 user: the presence of agent sessions from phorge-agentthread (T1646).
-Group headers (`panel-group`, `panel-group-title`) for panels that group their entries. Upstream candidate. Three commits (hook, styles, groups).
+Group headers (`panel-group`, `panel-group-title`) for panels that group their entries. Group headers can carry a subtitle (`panel-group-subtitle`) and stay on one line with an ellipsis. Upstream candidate. Four commits (hook, styles, groups, subtitles).
 
 Verification: local testenv instance with phorge-agentthread 0.2.27, a
 room with three participants: no panel before any presence, the panel with
