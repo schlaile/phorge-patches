@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Phorge\n"
-"POT-Creation-Date: 2026-12-07 14:18+0100\n"
+"POT-Creation-Date: 2026-12-16 10:46+0100\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -848,7 +848,7 @@ msgstr ""
 msgid "%s added %d project member(s): %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1042
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1069
 #, php-format
 msgid "%s added %d subscriber(s): %s."
 msgstr ""
@@ -1107,12 +1107,12 @@ msgstr ""
 msgid "%s added %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1317
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1344
 #, php-format
 msgid "%s added a comment to %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:956
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:983
 #, php-format
 msgid "%s added a comment."
 msgstr ""
@@ -1338,13 +1338,13 @@ msgstr ""
 msgid "%s attached %d file(s) of %s: %s"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1159
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1186
 #: src/applications/maniphest/xaction/ManiphestTaskAttachTransaction.php:31
 #, php-format
 msgid "%s attached %s file(s): %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1114
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1141
 #, php-format
 msgid "%s attached %s referenced file(s): %s."
 msgstr ""
@@ -1369,7 +1369,7 @@ msgstr ""
 msgid "%s attached audio: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1177
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1204
 #, php-format
 msgid "%s attached files..."
 msgstr ""
@@ -1389,7 +1389,7 @@ msgstr ""
 msgid "%s awarded %s to %s recipient(s): %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1252
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1279
 #, php-format
 msgid "%s awarded a token."
 msgstr ""
@@ -1767,12 +1767,12 @@ msgstr ""
 msgid "%s changed the display type for this URI from \"%s\" to \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1327
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1354
 #, php-format
 msgid "%s changed the edit policy for %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:979
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1006
 #, php-format
 msgid "%s changed the edit policy from \"%s\" to \"%s\"."
 msgstr ""
@@ -1868,12 +1868,12 @@ msgstr ""
 msgid "%s changed the image for this macro."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1337
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1364
 #, php-format
 msgid "%s changed the interact policy for %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1005
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1032
 #, php-format
 msgid "%s changed the interact policy from \"%s\" to \"%s\"."
 msgstr ""
@@ -1883,12 +1883,12 @@ msgstr ""
 msgid "%s changed the interface for this binding from %s to %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1332
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1359
 #, php-format
 msgid "%s changed the join policy for %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:992
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1019
 #, php-format
 msgid "%s changed the join policy from \"%s\" to \"%s\"."
 msgstr ""
@@ -2003,6 +2003,16 @@ msgstr ""
 msgid "%s changed the query for this export."
 msgstr ""
 
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:38
+#, php-format
+msgid "%s changed the real name of %s from %s to %s."
+msgstr ""
+
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:30
+#, php-format
+msgid "%s changed the real name of this user from %s to %s."
+msgstr ""
+
 #: src/applications/repository/xaction/PhabricatorRepositoryEncodingTransaction.php:32
 #, php-format
 msgid "%s changed the repository encoding from %s to %s."
@@ -2038,12 +2048,12 @@ msgstr ""
 msgid "%s changed the start date for this event from %s to %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:179
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:192
 #, php-format
 msgid "%s changed the status of %s from %s to %s by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:187
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:200
 #: src/applications/slowvote/xaction/PhabricatorSlowvoteStatusTransaction.php:37
 #, php-format
 msgid "%s changed the status of %s from %s to %s."
@@ -2094,12 +2104,12 @@ msgstr ""
 msgid "%s changed the subtype of this object from \"%s\" to \"%s\"."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:103
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:116
 #, php-format
 msgid "%s changed the task status from %s to %s by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:110
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:123
 #, php-format
 msgid "%s changed the task status from %s to %s."
 msgstr ""
@@ -2140,12 +2150,12 @@ msgstr ""
 msgid "%s changed the username policy for this provider from %s to %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1322
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1349
 #, php-format
 msgid "%s changed the visibility for %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:966
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:993
 #, php-format
 msgid "%s changed the visibility from \"%s\" to \"%s\"."
 msgstr ""
@@ -2229,22 +2239,22 @@ msgid ""
 "character uppercase string."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:148
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:161
 #, php-format
 msgid "%s closed %s as %s by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:155
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:168
 #, php-format
 msgid "%s closed %s as %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:135
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:148
 #, php-format
 msgid "%s closed %s as a duplicate by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:141
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:154
 #, php-format
 msgid "%s closed %s as a duplicate."
 msgstr ""
@@ -2319,27 +2329,27 @@ msgstr ""
 msgid "%s closed this revision."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:76
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:89
 #, php-format
 msgid "%s closed this task as %s by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:82
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:95
 #, php-format
 msgid "%s closed this task as %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:65
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:78
 #, php-format
 msgid "%s closed this task as a duplicate by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:24
+#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:29
 #, php-format
 msgid "%s closed this task as a duplicate of %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:70
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:83
 #, php-format
 msgid "%s closed this task as a duplicate."
 msgstr ""
@@ -2432,13 +2442,13 @@ msgstr ""
 msgid "%s created %s %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1348
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1375
 #, php-format
 msgid "%s created %s in the %s space."
 msgstr ""
 
 #: src/applications/herald/editor/HeraldWebhookEditor.php:19
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1312
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1339
 #: src/applications/legalpad/xaction/LegalpadDocumentTitleTransaction.php:40
 #: src/applications/legalpad/editor/LegalpadDocumentEditor.php:29
 #: src/applications/config/storage/PhabricatorConfigTransaction.php:65
@@ -2446,7 +2456,7 @@ msgstr ""
 msgid "%s created %s."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4976
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5204
 #, php-format
 msgid "%s created an object: %s."
 msgstr ""
@@ -2610,33 +2620,33 @@ msgstr ""
 msgid "%s created this network."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1013
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1040
 #, php-format
 msgid "%s created this object in space %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:974
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1001
 #, php-format
 msgid "%s created this object with edit policy \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1000
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1027
 #, php-format
 msgid "%s created this object with interact policy \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:987
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1014
 #, php-format
 msgid "%s created this object with join policy \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:961
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:988
 #, php-format
 msgid "%s created this object with visibility \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:952
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4972
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:979
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5200
 #, php-format
 msgid "%s created this object."
 msgstr ""
@@ -3073,17 +3083,17 @@ msgstr ""
 msgid "%s edited %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1231
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1258
 #, php-format
 msgid "%s edited a custom field (with key \"%s\")."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1404
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1431
 #, php-format
 msgid "%s edited a custom field on %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1236
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1263
 #, php-format
 msgid "%s edited a custom field."
 msgstr ""
@@ -3093,7 +3103,7 @@ msgstr ""
 msgid "%s edited a property of this provider."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1195
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1222
 #, php-format
 msgid "%s edited an edge."
 msgstr ""
@@ -3144,7 +3154,7 @@ msgstr ""
 msgid "%s edited contributor(s), added %s: %s; removed %s: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1393
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1420
 #, php-format
 msgid "%s edited edge metadata for %s."
 msgstr ""
@@ -3244,7 +3254,7 @@ msgstr ""
 msgid "%s edited subscriber(s) for %s, added %s: %s; removed %s: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1029
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1056
 #, php-format
 msgid "%s edited subscriber(s), added %d: %s; removed %d: %s."
 msgstr ""
@@ -3309,7 +3319,7 @@ msgstr ""
 msgid "%s edited the test plan for this revision."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1295
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1322
 #, php-format
 msgid "%s edited this %s."
 msgstr ""
@@ -3319,7 +3329,7 @@ msgstr ""
 msgid "%s edited this configuration entry."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1290
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1317
 #, php-format
 msgid "%s edited this object (transaction type \"%s\")."
 msgstr ""
@@ -3556,6 +3566,11 @@ msgstr ""
 #: src/infrastructure/events/PhabricatorExampleEventListener.php:26
 #, php-format
 msgid "%s got test event at %d"
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:323
+#, php-format
+msgid "%s h"
 msgstr ""
 
 #: src/applications/badges/xaction/PhabricatorBadgesBadgeAwardTransaction.php:88
@@ -3822,18 +3837,18 @@ msgstr ""
 msgid "%s marked %s as visible."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1260
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1287
 #, php-format
 msgid ""
 "%s marked %s inline comment(s) as done and %s inline comment(s) as not done."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1267
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1294
 #, php-format
 msgid "%s marked %s inline comment(s) as done."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1272
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1299
 #, php-format
 msgid "%s marked %s inline comment(s) as not done."
 msgstr ""
@@ -3888,12 +3903,12 @@ msgstr ""
 msgid "%s merged %s task(s): %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:33
+#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:38
 #, php-format
 msgid "%s merged task %s into %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1171
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1198
 #, php-format
 msgid "%s modified %s attached file(s): %s."
 msgstr ""
@@ -4258,7 +4273,7 @@ msgstr ""
 msgid "%s removed %d project member(s): %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1053
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1080
 #, php-format
 msgid "%s removed %d subscriber(s): %s."
 msgstr ""
@@ -4313,7 +4328,7 @@ msgstr ""
 msgid "%s removed %s as the staging area for this repository."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1165
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1192
 #, php-format
 msgid "%s removed %s attached file(s): %s."
 msgstr ""
@@ -4950,12 +4965,12 @@ msgstr ""
 msgid "%s renamed this webhook from %s to %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:171
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:184
 #, php-format
 msgid "%s reopened %s as \"%s\"."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:164
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:177
 #, php-format
 msgid "%s reopened %s as %s by committing %s."
 msgstr ""
@@ -4986,12 +5001,12 @@ msgstr ""
 msgid "%s reopened this revision."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:90
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:103
 #, php-format
 msgid "%s reopened this task as %s by committing %s."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:96
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:109
 #, php-format
 msgid "%s reopened this task as %s."
 msgstr ""
@@ -5049,7 +5064,7 @@ msgstr ""
 msgid "%s rerouted this item from %s to %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1248
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1275
 #, php-format
 msgid "%s rescinded a token."
 msgstr ""
@@ -5570,17 +5585,17 @@ msgstr ""
 msgid "%s set this revision to automatically submit once builds complete."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1354
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1381
 #, php-format
 msgid "%s shifted %s from the %s space to the %s space."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1018
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1045
 #, php-format
 msgid "%s shifted this object from the %s space to the %s space."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1279
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1306
 #, php-format
 msgid "%s signed these changes with MFA."
 msgstr ""
@@ -5595,7 +5610,7 @@ msgstr ""
 msgid "%s subprocess exited before emitting a protocol frame."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1038
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1065
 #, php-format
 msgid "%s subscribed."
 msgstr ""
@@ -5680,29 +5695,29 @@ msgstr ""
 msgid "%s unresolved issues."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1049
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1076
 #, php-format
 msgid "%s unsubscribed."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1141
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1168
 #, php-format
 msgid "%s updated %s attached file(s), added %s: %s; modified %s: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1132
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1159
 #, php-format
 msgid "%s updated %s attached file(s), added %s: %s; removed %s: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1120
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1147
 #, php-format
 msgid ""
 "%s updated %s attached file(s), added %s: %s; removed %s: %s; modified %s: "
 "%s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1150
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1177
 #, php-format
 msgid "%s updated %s attached file(s), removed %s: %s; modified %s: %s."
 msgstr ""
@@ -5772,7 +5787,7 @@ msgstr ""
 msgid "%s updated JIRA issue(s): added %s: %s; removed %s: %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1244
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1271
 #, php-format
 msgid "%s updated a token."
 msgstr ""
@@ -5818,12 +5833,12 @@ msgstr ""
 msgid "%s updated paths for this package."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1342
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1369
 #, php-format
 msgid "%s updated subscribers of %s."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1061
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1088
 #, php-format
 msgid "%s updated subscribers..."
 msgstr ""
@@ -6589,7 +6604,7 @@ msgstr ""
 msgid "%s: Would update file dimensions (dry run)"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:55
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:57
 #, php-format
 msgid "%s: not an image this server can use."
 msgstr ""
@@ -6889,7 +6904,7 @@ msgstr ""
 msgid "(Show All)"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:875
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:902
 #: src/applications/transactions/view/PhabricatorApplicationTransactionView.php:285
 msgid "(Show Details)"
 msgstr ""
@@ -6916,7 +6931,7 @@ msgstr ""
 msgid "(This commit has not been fully parsed yet.)"
 msgstr ""
 
-#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:128
+#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:125
 #, php-format
 msgid "(This email was truncated at %d bytes.)"
 msgstr ""
@@ -7718,6 +7733,10 @@ msgstr ""
 msgid "?"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:176
+msgid "A \"|\" in a cell would start a new cell; it becomes \"/\"."
+msgstr ""
+
 #: src/applications/policy/xaction/PhorgePolicyNamedPolicyEffectivePolicyTransaction.php:31
 #, php-format
 msgid "A %s cannot be used as an effective policy for a %s"
@@ -8112,7 +8131,7 @@ msgstr ""
 msgid "A revision's reviewers change."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:52
+#: src/applications/people/mood/PhabricatorUserMood.php:54
 msgid "A serious problem."
 msgstr ""
 
@@ -8406,6 +8425,7 @@ msgid "About to call new %s, but the PHP MySQLi extension is not available!"
 msgstr ""
 
 #: src/applications/macro/controller/PhabricatorMacroMemeDialogController.php:57
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:160
 msgid "Above"
 msgstr ""
 
@@ -8857,7 +8877,7 @@ msgstr ""
 msgid "Activated on Acquisition"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:291
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:296
 msgid ""
 "Activates a points field on tasks. You can use points for estimation or\n"
 "planning. If configured, points will appear on workboards.\n"
@@ -9125,7 +9145,7 @@ msgstr ""
 msgid "Actors"
 msgstr ""
 
-#: src/applications/metamta/adapter/PhabricatorMailAdapter.php:66
+#: src/applications/metamta/adapter/PhabricatorMailAdapter.php:77
 #, php-format
 msgid ""
 "Adapter (\"%s\") is configured for medium \"%s\", but this is not a supported"
@@ -10586,7 +10606,7 @@ msgstr ""
 msgid "All Tokens Given"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:91
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:112
 msgid "All Tracked"
 msgstr ""
 
@@ -10685,7 +10705,7 @@ msgid ""
 "action."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:926
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:953
 #, php-format
 msgid "All users are already subscribed to this %s."
 msgstr ""
@@ -10981,7 +11001,7 @@ msgid ""
 "subtype configuration, see @{config:maniphest.subtypes}."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:334
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:339
 #, php-format
 msgid ""
 "Allows you to define task subtypes. Subtypes let you hide fields you don't\n"
@@ -11105,7 +11125,7 @@ msgid ""
 "converted across subtypes freely by using the Bulk Editor or API.\n"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:459
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:464
 msgid ""
 "Allows you to edit or override the default priorities available in Maniphest,\n"
 "like \"High\", \"Normal\" and \"Low\". The configuration should contain a map of\n"
@@ -11194,6 +11214,11 @@ msgid ""
 "  - `locked` //Optional string.// Lock tasks in this status. Specify \"comments\"\n"
 "    to lock comments (users who can edit the task may override this lock).\n"
 "    Specify \"edits\" to prevent anyone except the task owner from making edits.\n"
+"  - `mood` //Optional string.// Mood of the author when closing a task with\n"
+"    this status (one of the mood pictures users can upload, like \"happy\" or\n"
+"    \"grumpy\"); mail then shows the author's picture for it. Without it, the\n"
+"    default closed status is \"happy\", duplicates \"facepalm\", \"wontfix\"\n"
+"    \"discarding\", \"invalid\" \"surprised\" and \"spite\" \"angry\".\n"
 "  - `mfa` //Optional bool.// Require all edits to this task to be signed with\n"
 "    multi-factor authentication.\n"
 "\n"
@@ -11667,6 +11692,10 @@ msgid ""
 "Review the Herald transcripts and correct or disable the problematic rule."
 msgstr ""
 
+#: src/applications/metamta/view/PhabricatorMetaMTAMailBody.php:180
+msgid "An inline attachment needs a content ID."
+msgstr ""
+
 #: src/aphront/httpparametertype/AphrontIntHTTPParameterType.php:16
 #: src/applications/conduit/parametertype/ConduitIntParameterType.php:17
 msgid "An integer."
@@ -11762,7 +11791,7 @@ msgstr ""
 msgid "Anchors Away"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:51
+#: src/applications/people/mood/PhabricatorUserMood.php:53
 msgid "Angry"
 msgstr ""
 
@@ -12098,6 +12127,10 @@ msgstr ""
 msgid "Applies To"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:156
+msgid "Apply"
+msgstr ""
+
 #: src/applications/project/controller/PhabricatorProjectBoardFilterController.php:52
 msgid "Apply Filter"
 msgstr ""
@@ -12320,7 +12353,7 @@ msgstr ""
 msgid "Approve Authorization"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:183
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:191
 msgid "Approve User"
 msgstr ""
 
@@ -12453,7 +12486,7 @@ msgstr ""
 #: src/applications/tokens/storage/PhabricatorTokensToken.php:68
 #: src/applications/herald/typeahead/HeraldRuleDatasource.php:49
 #: src/applications/transactions/typeahead/PhabricatorEditEngineDatasource.php:50
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3154
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3155
 #: src/applications/phame/storage/PhameBlog.php:106
 msgid "Archived"
 msgstr ""
@@ -12843,7 +12876,7 @@ msgstr ""
 msgid "At least one daemon is currently running as the wrong user."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:40
+#: src/applications/people/mood/PhabricatorUserMood.php:42
 msgid "At work right now."
 msgstr ""
 
@@ -12939,7 +12972,7 @@ msgstr ""
 msgid "Attach properties to Differential diffs."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1844
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1871
 #: src/applications/files/storage/PhabricatorFileAttachment.php:51
 #: src/applications/files/controller/PhabricatorFileViewController.php:330
 #: src/applications/maniphest/xaction/ManiphestTaskEdgeTransaction.php:24
@@ -14289,6 +14322,7 @@ msgid "Believe In Yourself"
 msgstr ""
 
 #: src/applications/macro/controller/PhabricatorMacroMemeDialogController.php:62
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:161
 msgid "Below"
 msgstr ""
 
@@ -14710,7 +14744,7 @@ msgstr ""
 msgid "Bogus type \"%s\" for \"%s\""
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:230
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:258
 msgid "Bold"
 msgstr ""
 
@@ -15196,7 +15230,7 @@ msgid "Buckets Overflowing"
 msgstr ""
 
 #: src/applications/files/builtin/PhabricatorFilesComposeIconBuiltinFile.php:160
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:318
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:323
 msgid "Bug"
 msgstr ""
 
@@ -15640,7 +15674,7 @@ msgstr ""
 msgid "Bulk Update"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:254
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:282
 msgid "Bulleted List"
 msgstr ""
 
@@ -15661,7 +15695,7 @@ msgstr ""
 msgid "Business Card"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:39
+#: src/applications/people/mood/PhabricatorUserMood.php:41
 #: src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php:108
 msgid "Busy"
 msgstr ""
@@ -16246,7 +16280,7 @@ msgstr ""
 msgid "Call to method newQueryObject() did not return an object of class \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:305
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:306
 msgid ""
 "Call to setShouldRequireMFA() is too late: this Editor has already checked "
 "for MFA requirements."
@@ -16746,15 +16780,15 @@ msgstr ""
 msgid "Capability \"%s\" is not editable for this application."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:666
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:672
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:667
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:673
 msgid "Capability not supported!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3664
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3671
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3713
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3721
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3665
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3672
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3714
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3722
 msgid "Capability not supported."
 msgstr ""
 
@@ -16935,7 +16969,7 @@ msgstr ""
 msgid "Change Enroll Message"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:287
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:292
 msgid "Change Estimate"
 msgstr ""
 
@@ -16985,6 +17019,13 @@ msgstr ""
 msgid "Change Question Status"
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:163
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:27
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:78
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:86
+msgid "Change Real Name"
+msgstr ""
+
 #: src/applications/differential/editor/DifferentialRevisionEditEngine.php:237
 msgid "Change Reviewers"
 msgstr ""
@@ -16994,7 +17035,7 @@ msgstr ""
 msgid "Change Status"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:280
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:285
 msgid "Change Story Points"
 msgstr ""
 
@@ -17394,7 +17435,7 @@ msgid ""
 "Change where this application redirects users to during OAuth handshakes."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1526
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1553
 msgid "Changed Policy"
 msgstr ""
 
@@ -17402,11 +17443,11 @@ msgstr ""
 msgid "Changed Project Column"
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:45
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:58
 msgid "Changed Status"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1528
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1555
 msgid "Changed Subscribers"
 msgstr ""
 
@@ -17776,7 +17817,7 @@ msgstr ""
 msgid "Choose a column to move tasks to."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:517
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:522
 #, php-format
 msgid ""
 "Choose a default priority for newly created tasks. You can review and adjust "
@@ -18336,7 +18377,7 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:264
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:292
 msgid "Code Block"
 msgstr ""
 
@@ -18503,6 +18544,10 @@ msgstr ""
 msgid "Column/Key"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:159
+msgid "Column:"
+msgstr ""
+
 #: src/applications/project/controller/PhabricatorProjectColumnDetailController.php:49
 #: src/applications/project/controller/PhabricatorProjectColumnDetailController.php:77
 #, php-format
@@ -18647,7 +18692,7 @@ msgstr ""
 msgid "Comment content"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:144
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:147
 msgid "Comment for this transaction was not loaded."
 msgstr ""
 
@@ -18663,7 +18708,7 @@ msgstr ""
 msgid "Commented"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1521
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1548
 #: src/applications/differential/xaction/DifferentialRevisionInlineTransaction.php:9
 msgid "Commented On"
 msgstr ""
@@ -19256,7 +19301,7 @@ msgstr ""
 msgid "Configuration Guide: Locked and Hidden Configuration"
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:392
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:439
 #, php-format
 msgid ""
 "Configuration defines no task status with special attribute \"%s\", but you "
@@ -19324,7 +19369,7 @@ msgid ""
 "invalid protocol, \"%s\". Valid protocols are \"%s\" or \"%s\"."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:335
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:382
 #, php-format
 msgid ""
 "Configuration has two statuses both marked with the special attribute \"%s\" "
@@ -19485,11 +19530,11 @@ msgstr ""
 msgid "Configure Maniphest Task Forms"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:507
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:512
 msgid "Configure Maniphest priority names."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:510
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:515
 msgid "Configure Maniphest task statuses."
 msgstr ""
 
@@ -19694,7 +19739,7 @@ msgstr ""
 msgid "Configure master encryption keys."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:523
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:528
 msgid "Configure point values for tasks."
 msgstr ""
 
@@ -19793,7 +19838,7 @@ msgstr ""
 
 #: src/applications/project/config/PhabricatorProjectConfigOptions.php:120
 #: src/applications/people/config/PhabricatorUserConfigOptions.php:54
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:493
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:498
 msgid "Configuring Custom Fields"
 msgstr ""
 
@@ -20197,7 +20242,7 @@ msgstr ""
 msgid "Content with no known source."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:32
+#: src/applications/people/mood/PhabricatorUserMood.php:34
 msgid "Content, approving."
 msgstr ""
 
@@ -21372,7 +21417,7 @@ msgid "Create this Document"
 msgstr ""
 
 #: src/infrastructure/export/engine/PhabricatorLiskExportEngineExtension.php:24
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1530
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1557
 #: src/applications/settings/panel/PhabricatorMultiFactorSettingsPanel.php:116
 #: src/applications/settings/panel/PhabricatorSessionsSettingsPanel.php:105
 #: src/applications/settings/panel/PhabricatorContactNumbersSettingsPanel.php:81
@@ -21692,7 +21737,7 @@ msgstr ""
 msgid "Current task assignee, if task is assigned."
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:90
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:111
 msgid "Currently Tracking"
 msgstr ""
 
@@ -21764,7 +21809,7 @@ msgstr ""
 msgid "Custom Filter"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:497
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:502
 msgid "Custom Maniphest fields."
 msgstr ""
 
@@ -21839,19 +21884,19 @@ msgstr ""
 msgid "Custom field class \"%s\" does not implement interface \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4381
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4609
 #, php-format
 msgid "Custom field transaction '%s' does not implement integration for %s."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4372
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4600
 #, php-format
 msgid ""
 "Custom field transaction has invalid '%s'; field '%s' is disabled or does not"
 " exist."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4360
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4588
 #, php-format
 msgid "Custom field transaction has no '%s'!"
 msgstr ""
@@ -22996,7 +23041,7 @@ msgstr ""
 msgid "Default queue."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:514
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:519
 msgid "Default task priority for create flows."
 msgstr ""
 
@@ -23090,7 +23135,7 @@ msgstr ""
 msgid "Define project subtypes."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:528
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:533
 msgid "Define task subtypes."
 msgstr ""
 
@@ -23142,6 +23187,10 @@ msgstr ""
 
 #: src/applications/harbormaster/controller/HarbormasterStepDeleteController.php:39
 msgid "Delete Build Step"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:173
+msgid "Delete Column"
 msgstr ""
 
 #: src/infrastructure/diff/view/PHUIDiffInlineCommentDetailView.php:250
@@ -23200,11 +23249,15 @@ msgstr ""
 msgid "Delete Repository"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:168
+msgid "Delete Row"
+msgstr ""
+
 #: src/applications/harbormaster/controller/HarbormasterStepViewController.php:138
 msgid "Delete Step"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:215
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:223
 #: src/applications/people/controller/PhabricatorPeopleDeleteController.php:24
 msgid "Delete User"
 msgstr ""
@@ -23552,7 +23605,7 @@ msgstr ""
 msgid "Detach the file %s from the object %s?"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1863
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1890
 msgid "Detached"
 msgstr ""
 
@@ -23743,7 +23796,7 @@ msgstr ""
 msgid "Did Nothing"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:56
+#: src/applications/people/mood/PhabricatorUserMood.php:58
 msgid "Did not expect that."
 msgstr ""
 
@@ -24067,7 +24120,7 @@ msgid ""
 "email."
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:165
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:173
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:90
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:97
 msgid "Disable Account"
@@ -24416,6 +24469,10 @@ msgstr ""
 
 #: src/applications/differential/view/DifferentialChangesetListView.php:378
 msgid "Discard Edit"
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:69
+msgid "Discarding"
 msgstr ""
 
 #: src/applications/notification/view/PhabricatorNotificationStatusView.php:17
@@ -25082,7 +25139,7 @@ msgstr ""
 msgid "Driven Snow"
 msgstr ""
 
-#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:699
+#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:718
 msgid "Drop .ics Files to Import"
 msgstr ""
 
@@ -25370,8 +25427,8 @@ msgstr ""
 msgid "Dust Detector"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorModularTransactionType.php:124
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4015
+#: src/applications/transactions/storage/PhabricatorModularTransactionType.php:133
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4243
 msgid "EDIT DETAILS"
 msgstr ""
 
@@ -25383,7 +25440,7 @@ msgstr ""
 msgid "EMAIL"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3855
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3856
 msgid "EMAIL PREFERENCES"
 msgstr ""
 
@@ -25549,26 +25606,26 @@ msgid ""
 "Edge object query must be executed with a nonempty list of source PHIDs."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:564
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:565
 #, php-format
 msgid "Edge transaction has no '%s'!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2744
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2745
 #, php-format
 msgid ""
 "Edge transaction includes edge of type '%s', but transaction is of type '%s'."
 " Each edge transaction must alter edges of only one type."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2692
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2693
 #, php-format
 msgid ""
 "Edge transactions must have PHIDs or edge specs as values (found value \"%s\""
 " on transaction of type \"%s\")."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2684
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2685
 #, php-format
 msgid ""
 "Edge transactions must have destination PHIDs as in edge lists (found key "
@@ -25591,7 +25648,7 @@ msgstr ""
 msgid "Edges"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:931
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:958
 msgid "Edges already exist; transaction has no effect."
 msgstr ""
 
@@ -26183,7 +26240,7 @@ msgstr ""
 msgid "Edit Mocks"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:130
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:127
 #: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:123
 msgid "Edit Mood Pictures"
 msgstr ""
@@ -26638,6 +26695,10 @@ msgstr ""
 msgid "Edit Symbols"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:154
+msgid "Edit Table"
+msgstr ""
+
 #: src/applications/project/view/ProjectBoardTaskCard.php:120
 #: src/applications/maniphest/view/ManiphestTaskListView.php:138
 #: src/applications/maniphest/controller/ManiphestTaskDetailController.php:351
@@ -26866,7 +26927,7 @@ msgstr ""
 msgid "Editing Inline Comments"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5075
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5303
 #, php-format
 msgid "Editor (\"%s\") has no mail stamp template with provided key (\"%s\")."
 msgstr ""
@@ -26875,7 +26936,7 @@ msgstr ""
 msgid "Editor Link"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1583
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1584
 msgid ""
 "Editor method \"queuePublishing()\" was called, but no publishable object is "
 "present. This Editor is not ready to publish."
@@ -27334,7 +27395,7 @@ msgid ""
 "Enable %s? They will be able to access this server and receive email again."
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:162
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:170
 #: src/applications/people/controller/PhabricatorPeopleDisableController.php:107
 msgid "Enable Account"
 msgstr ""
@@ -27700,6 +27761,14 @@ msgstr ""
 msgid "End Date (Future to Past)"
 msgstr ""
 
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:65
+msgid "End Date (Newest First)"
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:70
+msgid "End Date (Oldest First)"
+msgstr ""
+
 #: src/applications/countdown/query/PhabricatorCountdownQuery.php:80
 msgid "End Date (Past to Future)"
 msgstr ""
@@ -27729,11 +27798,11 @@ msgstr ""
 msgid "End time of the event."
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:72
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:35
 msgid "Ended"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:172
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:189
 #, php-format
 msgid "Ended on %s"
 msgstr ""
@@ -27912,6 +27981,14 @@ msgstr ""
 msgid "Epoch timestamp when the task was closed."
 msgstr ""
 
+#: src/applications/phrequent/storage/PhrequentUserTime.php:120
+msgid "Epoch timestamp when tracking ended, or null if it is still running."
+msgstr ""
+
+#: src/applications/phrequent/storage/PhrequentUserTime.php:114
+msgid "Epoch timestamp when tracking started."
+msgstr ""
+
 #: src/applications/conduit/parametertype/ConduitEpochParameterType.php:42
 msgid "Epoch timestamp, as an integer."
 msgstr ""
@@ -28017,12 +28094,12 @@ msgstr ""
 msgid "Escape Route"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:268
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:286
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:273
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:291
 msgid "Estimated Hours"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:270
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:275
 msgid "Estimated number of hours this will take."
 msgstr ""
 
@@ -28213,7 +28290,7 @@ msgid ""
 "implements the \"%s\" interface."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2330
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2371
 #, php-format
 msgid "Exception when processing transaction of type \"%s\": %s"
 msgstr ""
@@ -28985,7 +29062,7 @@ msgstr ""
 msgid "Export Format Not Available"
 msgstr ""
 
-#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:683
+#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:702
 msgid "Export Query as .ics"
 msgstr ""
 
@@ -29070,7 +29147,7 @@ msgstr ""
 msgid "Extension"
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2606
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2647
 #, php-format
 msgid ""
 "Extension \"%s\" defines a bulk edit group with the same key (\"%s\") as the "
@@ -29241,6 +29318,10 @@ msgstr ""
 msgid "Facebook"
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:65
+msgid "Facepalm"
+msgstr ""
+
 #: src/applications/fact/controller/PhabricatorFactObjectController.php:219
 msgid "Fact"
 msgstr ""
@@ -29355,7 +29436,7 @@ msgstr ""
 msgid "Failed to apply hack to adjust %s search column!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4714
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4942
 #, php-format
 msgid "Failed to base64_decode() value for key \"%s\"."
 msgstr ""
@@ -29891,7 +29972,7 @@ msgstr ""
 msgid "Fax"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:322
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:327
 msgid "Feature Request"
 msgstr ""
 
@@ -30025,7 +30106,7 @@ msgstr ""
 msgid "Field \"%s\" expects a string value, but received a value of type \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2668
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2709
 #, php-format
 msgid ""
 "Field \"%s\" has a bulk edit group key (\"%s\") with no corresponding bulk "
@@ -30088,7 +30169,7 @@ msgid "Field: %s"
 msgstr ""
 
 #: src/view/widget/AphrontStackTraceView.php:87
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1880
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1907
 #: src/applications/diviner/atom/DivinerAtom.php:441
 #: src/applications/harbormaster/artifact/HarbormasterFileArtifact.php:8
 #: src/applications/files/phid/PhabricatorFileFilePHIDType.php:8
@@ -30135,7 +30216,7 @@ msgstr ""
 msgid "File \"%s\" has no stored integrity hash."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3030
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3031
 #, php-format
 msgid ""
 "File \"%s\" is invalid: it could not be loaded, or you do not have permission"
@@ -30230,19 +30311,19 @@ msgstr ""
 msgid "File alternate text must not be longer than %s character(s)."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2994
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2995
 #, php-format
 msgid "File attachment mode \"%s\" (for file \"%s\") is invalid. Valid modes are: %s."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2984
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2985
 #, php-format
 msgid ""
 "File attachment mode (for file \"%s\") is invalid. Expected a string, found "
 "\"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2965
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2966
 #, php-format
 msgid ""
 "File attachment transaction must have a map of files to attachment modes, "
@@ -30408,19 +30489,19 @@ msgstr ""
 msgid "Find"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:205
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:233
 msgid "Find Document:"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:181
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:209
 msgid "Find Emoji:"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:217
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:245
 msgid "Find Phurl:"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:175
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:203
 msgid "Find Project:"
 msgstr ""
 
@@ -30437,7 +30518,7 @@ msgstr ""
 msgid "Find Symbol"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:168
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:196
 msgid "Find User:"
 msgstr ""
 
@@ -30676,6 +30757,22 @@ msgstr ""
 msgid "Find stuff in big piles."
 msgstr ""
 
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:49
+msgid "Find time blocks which started at or after this time."
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:54
+msgid "Find time blocks which started at or before this time."
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:28
+msgid "Find time tracked by these users."
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:33
+msgid "Find time tracked on these objects."
+msgstr ""
+
 #: src/applications/people/query/PhabricatorPeopleSearchEngine.php:108
 msgid "Find user accounts created after a given time."
 msgstr ""
@@ -30740,6 +30837,10 @@ msgstr ""
 
 #: src/applications/badges/icon/PhabricatorBadgesIconSet.php:34
 msgid "First Order"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:174
+msgid "First Row Is Header"
 msgstr ""
 
 #: src/applications/calendar/parser/ics/PhutilICSParser.php:112
@@ -31407,7 +31508,7 @@ msgstr ""
 msgid "Fullscreen"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:296
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:324
 msgid "Fullscreen Mode"
 msgstr ""
 
@@ -32146,7 +32247,7 @@ msgstr ""
 msgid "Group stuff into big piles."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:43
+#: src/applications/people/mood/PhabricatorUserMood.php:45
 msgid "Grumpy"
 msgstr ""
 
@@ -32346,7 +32447,7 @@ msgstr ""
 msgid "Hang detected. Restarting process."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:27
+#: src/applications/people/mood/PhabricatorUserMood.php:29
 msgid "Happy"
 msgstr ""
 
@@ -32596,7 +32697,7 @@ msgstr ""
 #: src/applications/settings/panel/PhabricatorMultiFactorSettingsPanel.php:168
 #: src/applications/help/application/PhabricatorHelpApplication.php:6
 #: src/applications/diffusion/controller/DiffusionRepositoryManagePanelsController.php:176
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:288
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:316
 msgid "Help"
 msgstr ""
 
@@ -33056,7 +33157,7 @@ msgstr ""
 msgid "Hours"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:526
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:531
 msgid "Hours Config"
 msgstr ""
 
@@ -34565,7 +34666,7 @@ msgstr ""
 msgid "Inactive Repositories"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:60
+#: src/applications/people/mood/PhabricatorUserMood.php:62
 msgid "Inactive or away."
 msgstr ""
 
@@ -34817,6 +34918,26 @@ msgstr ""
 #: src/applications/extensions/management/PhorgeExtensionsManagementWorkflow.php:10
 #, php-format
 msgid "Input `%s` looks like an extension key\n"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:169
+msgid "Insert Column Left"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:170
+msgid "Insert Column Right"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:164
+msgid "Insert Row Above"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:165
+msgid "Insert Row Below"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:155
+msgid "Insert Table"
 msgstr ""
 
 #: src/infrastructure/storage/lisk/LiskDAO.php:1128
@@ -35156,14 +35277,14 @@ msgstr ""
 msgid "Invalid '%s' parameter '%s'!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2627
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2628
 #, php-format
 msgid ""
 "Invalid '%s' value for Edge transaction. Value should contain only keys '%s' "
 "(add edges), '%s' (remove edges) and '%s' (set edges)."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2579
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2580
 #, php-format
 msgid ""
 "Invalid '%s' value for PHID transaction. Value should contain only keys '%s' "
@@ -35363,7 +35484,7 @@ msgstr ""
 msgid "Invalid database escaper."
 msgstr ""
 
-#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:624
+#: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:643
 msgid "Invalid date or time value set as query value."
 msgstr ""
 
@@ -35624,7 +35745,7 @@ msgstr ""
 msgid "It's a fancy or non-fancy box. Put stuff in it."
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:235
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:263
 msgid "Italics"
 msgstr ""
 
@@ -35907,7 +36028,7 @@ msgid ""
 " or \"%s\" are reasonable choices."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:266
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:301
 #, php-format
 msgid ""
 "Key \"%s\" is not a valid status constant. Status constants must be 1-64 "
@@ -36169,6 +36290,10 @@ msgstr ""
 
 #: src/applications/diffusion/editor/DiffusionRepositoryEditEngine.php:454
 msgid "Languages which define symbols in this repository."
+msgstr ""
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:167
+msgid "Large"
 msgstr ""
 
 #: src/applications/differential/controller/DifferentialRevisionViewController.php:248
@@ -36540,6 +36665,7 @@ msgstr ""
 
 #: src/infrastructure/markup/rule/PhabricatorKeyboardRemarkupRule.php:110
 #: src/applications/differential/controller/DifferentialController.php:268
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:162
 msgid "Left"
 msgstr ""
 
@@ -36706,7 +36832,7 @@ msgstr ""
 #: src/applications/search/menuitem/PhabricatorLinkProfileMenuItem.php:17
 #: src/applications/search/menuitem/PhabricatorProfileMenuItemIconSet.php:17
 #: src/applications/search/controller/PhabricatorSearchHandleController.php:71
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:245
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:273
 msgid "Link"
 msgstr ""
 
@@ -36944,7 +37070,7 @@ msgid ""
 "List of conditions which this Herald rule must match in order to trigger."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:485
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:490
 #, php-format
 msgid ""
 "List of custom fields for Maniphest tasks.\n"
@@ -37849,6 +37975,10 @@ msgstr ""
 msgid "Mail (Sent)"
 msgstr ""
 
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:84
+msgid "Mail Avatar (100px × 100px)"
+msgstr ""
+
 #: src/applications/differential/mail/DifferentialCreateMailReceiver.php:64
 msgid "Mail Body"
 msgstr ""
@@ -37901,7 +38031,7 @@ msgid ""
 " be uniquely associated with commands."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5051
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5279
 #, php-format
 msgid ""
 "Mail extension (\"%s\") defines a stamp template with the same key (\"%s\") "
@@ -37968,7 +38098,7 @@ msgid ""
 "preferences."
 msgstr ""
 
-#: src/applications/metamta/adapter/PhabricatorMailAdapter.php:123
+#: src/applications/metamta/adapter/PhabricatorMailAdapter.php:134
 #, php-format
 msgid "Mailer (\"%s\") is attempting to access unknown option (\"%s\")."
 msgstr ""
@@ -38980,7 +39110,7 @@ msgid ""
 msgstr ""
 
 #: src/applications/maniphest/xaction/ManiphestTaskMergedFromTransaction.php:13
-#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:17
+#: src/applications/maniphest/xaction/ManiphestTaskMergedIntoTransaction.php:22
 msgid "Merged"
 msgstr ""
 
@@ -39269,7 +39399,7 @@ msgstr ""
 msgid "Mime Type"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:512
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:517
 msgid "Minimal Valid Config"
 msgstr ""
 
@@ -39558,7 +39688,7 @@ msgid ""
 "class \"%s\", but this editor operates on objects of type \"%s\"."
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:240
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:268
 msgid "Monospaced"
 msgstr ""
 
@@ -39577,6 +39707,10 @@ msgid ""
 "spaces, commas, periods, hyphens, forward slashes, and double quotes"
 msgstr ""
 
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:294
+msgid "Month"
+msgstr ""
+
 #: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:96
 #: src/applications/calendar/query/PhabricatorCalendarEventSearchEngine.php:254
 msgid "Month View"
@@ -39592,6 +39726,10 @@ msgstr ""
 
 #: src/applications/uiexample/examples/PHUIObjectItemListExample.php:180
 msgid "Moo"
+msgstr ""
+
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:137
+msgid "Mood pictures saved."
 msgstr ""
 
 #: src/applications/home/menuitem/PhabricatorHomeLauncherProfileMenuItem.php:9
@@ -39678,6 +39816,14 @@ msgstr ""
 msgid "Move Away"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:171
+msgid "Move Column Left"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:172
+msgid "Move Column Right"
+msgstr ""
+
 #: src/applications/phriction/controller/PhrictionMoveController.php:123
 #: src/applications/phriction/controller/PhrictionMoveController.php:126
 #: src/applications/phriction/controller/PhrictionDocumentController.php:493
@@ -39693,6 +39839,14 @@ msgstr ""
 #: src/applications/phame/controller/post/PhamePostMoveController.php:70
 #: src/applications/phame/controller/post/PhamePostMoveController.php:72
 msgid "Move Post"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:167
+msgid "Move Row Down"
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:166
+msgid "Move Row Up"
 msgstr ""
 
 #: src/applications/dashboard/controller/panel/PhabricatorDashboardPanelTabsController.php:372
@@ -40617,7 +40771,7 @@ msgstr ""
 msgid "New Message"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1882
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1909
 msgid "New Mode"
 msgstr ""
 
@@ -40645,6 +40799,10 @@ msgstr ""
 #: src/applications/ponder/mail/PonderQuestionCreateMailReceiver.php:17
 #: src/applications/ponder/editor/PonderQuestionEditEngine.php:49
 msgid "New Question"
+msgstr ""
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:73
+msgid "New Real Name"
 msgstr ""
 
 #: src/applications/repository/query/PhabricatorRepositorySearchEngine.php:300
@@ -41512,7 +41670,7 @@ msgstr ""
 msgid "No Local Working Copy"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3201
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3202
 #: src/applications/transactions/editor/PhabricatorApplicationTransactionCommentEditor.php:246
 msgid "No MFA"
 msgstr ""
@@ -42094,8 +42252,8 @@ msgstr ""
 msgid "No databases have any issues."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2637
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2693
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2678
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2734
 msgid "No default edit engine configuration for bulk edit."
 msgstr ""
 
@@ -42223,7 +42381,7 @@ msgstr ""
 msgid "No handler found for %s"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4240
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:4468
 msgid "No herald adapter specified."
 msgstr ""
 
@@ -43223,7 +43381,7 @@ msgstr ""
 #: src/infrastructure/util/password/PhabricatorPasswordHasher.php:395
 #: src/applications/herald/value/HeraldTextFieldValue.php:28
 #: src/applications/herald/value/HeraldTokenizerFieldValue.php:89
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1855
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1882
 msgid "None"
 msgstr ""
 
@@ -43635,7 +43793,7 @@ msgstr ""
 msgid "Not marked with any flag."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:44
+#: src/applications/people/mood/PhabricatorUserMood.php:46
 msgid "Not satisfied."
 msgstr ""
 
@@ -43652,6 +43810,10 @@ msgstr ""
 #: src/applications/passphrase/credentialtype/PassphraseNoteCredentialType.php:26
 #: src/applications/phrequent/controller/PhrequentTrackController.php:153
 msgid "Note"
+msgstr ""
+
+#: src/applications/phrequent/storage/PhrequentUserTime.php:110
+msgid "Note attached to the time block."
 msgstr ""
 
 #: src/applications/config/option/PhabricatorAccessLogConfigOptions.php:152
@@ -43894,7 +44056,7 @@ msgstr ""
 msgid "Number of paths passed to `%s` at once."
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:259
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:287
 msgid "Numbered List"
 msgstr ""
 
@@ -44134,7 +44296,7 @@ msgstr ""
 #: src/applications/herald/view/HeraldWebhookRequestListView.php:73
 #: src/applications/herald/controller/HeraldNewController.php:327
 #: src/applications/herald/controller/HeraldWebhookTestController.php:78
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:75
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:78
 msgid "Object"
 msgstr ""
 
@@ -44338,7 +44500,7 @@ msgstr ""
 msgid "Object URI"
 msgstr ""
 
-#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:316
+#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:335
 msgid "Object Updated"
 msgstr ""
 
@@ -44396,6 +44558,10 @@ msgstr ""
 msgid "Object state prevented rule evaluation."
 msgstr ""
 
+#: src/applications/phrequent/storage/PhrequentUserTime.php:106
+msgid "Object the time was tracked on, if any."
+msgstr ""
+
 #: src/applications/transactions/management/PhorgeTransactionManagementListWorkflow.php:15
 msgid "Object to show transactions for."
 msgstr ""
@@ -44422,6 +44588,7 @@ msgid ""
 msgstr ""
 
 #: src/applications/harbormaster/query/HarbormasterBuildableSearchEngine.php:23
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:30
 #: src/applications/drydock/query/DrydockAuthorizationSearchEngine.php:64
 msgid "Objects"
 msgstr ""
@@ -44542,12 +44709,16 @@ msgstr ""
 msgid "Old"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1881
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1908
 msgid "Old Mode"
 msgstr ""
 
 #: src/applications/settings/panel/PhabricatorPasswordSettingsPanel.php:169
 msgid "Old Password"
+msgstr ""
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:69
+msgid "Old Real Name"
 msgstr ""
 
 #: src/applications/herald/controller/HeraldTranscriptController.php:43
@@ -45217,7 +45388,6 @@ msgid "Orange Medal"
 msgstr ""
 
 #: src/applications/config/module/PhabricatorConfigSetupCheckModule.php:37
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:78
 #: src/applications/search/engineextension/PhabricatorSearchEngineExtensionModule.php:35
 #: src/applications/search/engineextension/PhabricatorHovercardEngineExtensionModule.php:35
 msgid "Order"
@@ -45386,6 +45556,10 @@ msgstr ""
 
 #: src/applications/calendar/importlog/PhabricatorCalendarImportEpochLogType.php:11
 msgid "Out of Range"
+msgstr ""
+
+#: src/applications/people/mood/PhabricatorUserMood.php:70
+msgid "Out with it."
 msgstr ""
 
 #: src/applications/metamta/herald/PhabricatorMailOutboundMailHeraldAdapter.php:45
@@ -46160,7 +46334,7 @@ msgid ""
 "constraint instead."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2233
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2274
 #, php-format
 msgid "Parameter \"%s\" is not a list of transactions."
 msgstr ""
@@ -46180,7 +46354,7 @@ msgstr ""
 msgid "Parameter \"%s\" must be a map of constraints."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2250
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2291
 #, php-format
 msgid ""
 "Parameter \"%s\" must contain a list of transaction descriptions, but item "
@@ -46188,7 +46362,7 @@ msgid ""
 "type field."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2260
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2301
 #, php-format
 msgid ""
 "Parameter \"%s\" must contain a list of transaction descriptions, but item "
@@ -46196,7 +46370,7 @@ msgid ""
 "value field."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2241
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2282
 #, php-format
 msgid ""
 "Parameter \"%s\" must contain a list of transaction descriptions, but item "
@@ -46467,6 +46641,12 @@ msgstr ""
 
 #: src/applications/project/query/PhabricatorProjectSearchEngine.php:79
 msgid "Pass true to find only root projects, or false to omit root projects."
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:43
+msgid ""
+"Pass true to find only time blocks which have ended, or false to find only "
+"time blocks which are still running."
 msgstr ""
 
 #: src/applications/people/query/PhabricatorPeopleSearchEngine.php:85
@@ -47158,7 +47338,7 @@ msgstr ""
 msgid "Picture From %s"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:86
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:89
 msgid ""
 "Pictures for moods are shown instead of the profile picture where an "
 "application asks for a mood (for example, a reviewer that is pleased with "
@@ -47169,15 +47349,15 @@ msgstr ""
 msgid "Piece of Eight"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:304
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:332
 msgid "Pin Form On Screen"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:156
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:184
 msgid "Pin or unpin the comment form."
 msgstr ""
 
-#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:66
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:67
 msgid "Pinboard (280px × 210px)"
 msgstr ""
 
@@ -47310,7 +47490,7 @@ msgstr ""
 msgid "Please verify this document signature."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:31
+#: src/applications/people/mood/PhabricatorUserMood.php:33
 msgid "Pleased"
 msgstr ""
 
@@ -47362,7 +47542,7 @@ msgstr ""
 msgid "Points Bar"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:525
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:530
 msgid "Points Config"
 msgstr ""
 
@@ -47709,11 +47889,11 @@ msgstr ""
 
 #: src/applications/phame/controller/post/PhamePostViewController.php:282
 #: src/applications/files/controller/PhabricatorFileComposeController.php:203
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:283
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:311
 msgid "Preview"
 msgstr ""
 
-#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:74
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:75
 msgid "Preview (220px)"
 msgstr ""
 
@@ -47760,7 +47940,7 @@ msgstr ""
 msgid "Primary Email Unverified"
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2624
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2665
 msgid "Primary Fields"
 msgstr ""
 
@@ -47990,7 +48170,7 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
-#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:61
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:62
 msgid "Profile (400px × 400px) (Image will be Public)"
 msgstr ""
 
@@ -49503,7 +49683,7 @@ msgstr ""
 msgid "Quite Unsettling"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:269
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:297
 msgid "Quote"
 msgstr ""
 
@@ -50000,6 +50180,10 @@ msgstr ""
 msgid "Read information about tasks."
 msgstr ""
 
+#: src/applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php:15
+msgid "Read information about tracked time."
+msgstr ""
+
 #: src/applications/people/conduit/UserSearchConduitAPIMethod.php:15
 msgid "Read information about users."
 msgstr ""
@@ -50131,6 +50315,7 @@ msgstr ""
 msgid "Real name"
 msgstr ""
 
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:71
 #: src/applications/people/controller/PhabricatorPeopleNewController.php:78
 #: src/applications/auth/controller/PhabricatorAuthRegisterController.php:352
 msgid "Real name is required."
@@ -50890,7 +51075,7 @@ msgstr ""
 msgid "Reference: Advanced Functions"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1843
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1870
 #: src/applications/files/storage/PhabricatorFileAttachment.php:52
 msgid "Referenced"
 msgstr ""
@@ -51366,7 +51551,7 @@ msgstr ""
 #: src/applications/settings/panel/PhabricatorEmailAddressesSettingsPanel.php:93
 #: src/applications/settings/panel/PhabricatorEmailAddressesSettingsPanel.php:130
 #: src/applications/project/view/PhabricatorProjectUserListView.php:149
-#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:110
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:107
 msgid "Remove"
 msgstr ""
 
@@ -51752,7 +51937,7 @@ msgstr ""
 #: src/applications/differential/xaction/DifferentialRevisionReopenTransaction.php:34
 #: src/applications/nuance/github/NuanceGitHubRawEvent.php:318
 #: src/applications/nuance/github/NuanceGitHubRawEvent.php:359
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:43
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:56
 msgid "Reopened"
 msgstr ""
 
@@ -53750,6 +53935,7 @@ msgstr ""
 
 #: src/infrastructure/markup/rule/PhabricatorKeyboardRemarkupRule.php:99
 #: src/applications/differential/controller/DifferentialController.php:268
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:163
 msgid "Right"
 msgstr ""
 
@@ -53871,6 +54057,10 @@ msgstr ""
 #: src/aphront/site/AphrontRoutingMap.php:116
 #, php-format
 msgid "Routing fragment \"%s\" is not a valid regular expression."
+msgstr ""
+
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:158
+msgid "Row:"
 msgstr ""
 
 #: src/infrastructure/storage/lisk/LiskDAO.php:682
@@ -54464,7 +54654,7 @@ msgstr ""
 msgid "Save Mentions"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:128
+#: src/applications/people/controller/PhabricatorPeopleProfileMoodsController.php:125
 msgid "Save Mood Pictures"
 msgstr ""
 
@@ -55380,6 +55570,12 @@ msgstr ""
 msgid "Seconds"
 msgstr ""
 
+#: src/applications/phrequent/storage/PhrequentUserTime.php:127
+msgid ""
+"Seconds spent on the object, excluding time where work on another object "
+"interrupted this block. Running blocks are counted up to now."
+msgstr ""
+
 #: src/applications/config/option/PhabricatorAWSConfigOptions.php:60
 msgid "Secret key for Amazon EC2."
 msgstr ""
@@ -55540,7 +55736,7 @@ msgstr ""
 msgid "Select and reorder revision fields."
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:502
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:507
 msgid "Select and reorder task fields."
 msgstr ""
 
@@ -55827,7 +56023,7 @@ msgstr ""
 msgid "Send Test Notification"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:171
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:179
 #: src/applications/people/controller/PhabricatorPeopleWelcomeController.php:89
 msgid "Send Welcome Email"
 msgstr ""
@@ -56542,7 +56738,7 @@ msgstr ""
 msgid "Setting retention policy for \"%s\" to %s day(s)."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3196
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3197
 #: src/applications/config/applicationpanel/PhorgeApplicationSettingsPanel.php:18
 #: src/applications/config/controller/PhabricatorConfigConsoleController.php:15
 #: src/applications/config/controller/settings/PhabricatorConfigSettingsController.php:47
@@ -56740,6 +56936,7 @@ msgstr ""
 #: src/applications/transactions/query/PhabricatorEditEngineConfigurationSearchEngine.php:56
 #: src/applications/transactions/query/PhabricatorEditEngineConfigurationSearchEngine.php:63
 #: src/applications/passphrase/query/PassphraseCredentialSearchEngine.php:24
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:38
 msgid "Show All"
 msgstr ""
 
@@ -56992,6 +57189,10 @@ msgstr ""
 msgid "Show Only Enabled Rules"
 msgstr ""
 
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:39
+msgid "Show Only Ended"
+msgstr ""
+
 #: src/applications/herald/query/HeraldRuleSearchEngine.php:51
 msgid "Show Only Inactive Rules"
 msgstr ""
@@ -57022,6 +57223,10 @@ msgstr ""
 
 #: src/applications/project/query/PhabricatorProjectSearchEngine.php:75
 msgid "Show Only Root Projects"
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:40
+msgid "Show Only Running"
 msgstr ""
 
 #: src/applications/maniphest/query/ManiphestTaskSearchEngine.php:103
@@ -57561,7 +57766,7 @@ msgid "Simple Example"
 msgstr ""
 
 #: src/applications/project/config/PhabricatorProjectConfigOptions.php:148
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:530
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:535
 msgid "Simple Subtypes"
 msgstr ""
 
@@ -57800,7 +58005,7 @@ msgstr ""
 msgid "Sleep for a specified number of seconds."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:59
+#: src/applications/people/mood/PhabricatorUserMood.php:61
 msgid "Sleeping"
 msgstr ""
 
@@ -58034,7 +58239,7 @@ msgstr ""
 msgid "Something Stays Your Hand"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:48
+#: src/applications/people/mood/PhabricatorUserMood.php:50
 msgid "Something is wrong."
 msgstr ""
 
@@ -58042,7 +58247,7 @@ msgstr ""
 msgid "Something is wrong; source of a copy must exist."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:28
+#: src/applications/people/mood/PhabricatorUserMood.php:30
 msgid "Something worked out."
 msgstr ""
 
@@ -58975,6 +59180,14 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:75
+msgid "Start Date (Newest First)"
+msgstr ""
+
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:80
+msgid "Start Date (Oldest First)"
+msgstr ""
+
 #: src/applications/diffusion/controller/DiffusionRepositoryTestAutomationController.php:69
 msgid "Start Test"
 msgstr ""
@@ -59061,6 +59274,7 @@ msgid "Started %s build(s): %s."
 msgstr ""
 
 #: src/applications/harbormaster/query/HarbormasterBuildTargetSearchEngine.php:38
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:46
 msgid "Started After"
 msgstr ""
 
@@ -59069,6 +59283,7 @@ msgid "Started At"
 msgstr ""
 
 #: src/applications/harbormaster/query/HarbormasterBuildTargetSearchEngine.php:43
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:51
 msgid "Started Before"
 msgstr ""
 
@@ -59147,21 +59362,21 @@ msgstr ""
 msgid "Status \"%s\" is invalid. Valid statuses are: %s."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:347
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:394
 #, php-format
 msgid ""
 "Status \"%s\" is marked as default, but it is a closed status. The default "
 "status should be an open status."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:356
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:403
 #, php-format
 msgid ""
 "Status \"%s\" is marked as the default status for closing tasks, but is not a"
 " closed status. It should be a closed status."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:366
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:413
 #, php-format
 msgid ""
 "Status \"%s\" is marked as the status for closing tasks as duplicates, but it"
@@ -59304,12 +59519,12 @@ msgstr ""
 msgid "Still Importing..."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:36
+#: src/applications/people/mood/PhabricatorUserMood.php:38
 msgid "Still considering."
 msgstr ""
 
 #: src/view/phui/PHUIIconCircleView.php:113
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:187
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:204
 msgid "Stop"
 msgstr ""
 
@@ -59635,7 +59850,7 @@ msgstr ""
 msgid "Story"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:279
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:284
 msgid "Story Points"
 msgstr ""
 
@@ -60103,7 +60318,7 @@ msgid ""
 "Supplied value: '%s'\n"
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2627
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2668
 msgid "Support Applications"
 msgstr ""
 
@@ -60182,7 +60397,7 @@ msgstr ""
 msgid "Surplus Key"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:55
+#: src/applications/people/mood/PhabricatorUserMood.php:57
 msgid "Surprised"
 msgstr ""
 
@@ -60395,10 +60610,15 @@ msgstr ""
 msgid "Tab Panel"
 msgstr ""
 
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:180
+msgid "Tab: next cell. Enter: cell below. Ctrl+Enter: apply. Escape: cancel."
+msgstr ""
+
 #: src/infrastructure/storage/management/workflow/PhabricatorStorageManagementWorkflow.php:186
 #: src/applications/config/controller/services/PhabricatorConfigDatabaseStatusController.php:269
 #: src/applications/config/controller/services/PhabricatorConfigDatabaseIssueController.php:126
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:274
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:153
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:302
 msgid "Table"
 msgstr ""
 
@@ -60527,8 +60747,8 @@ msgid "Targets"
 msgstr ""
 
 #: src/infrastructure/graph/ManiphestTaskGraph.php:147
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:314
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:330
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:319
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:335
 #: src/applications/maniphest/editor/ManiphestEditEngine.php:57
 msgid "Task"
 msgstr ""
@@ -60695,11 +60915,18 @@ msgstr ""
 msgid "Task queue is empty."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:317
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:364
 #, php-format
 msgid ""
 "Task status (\"%s\") has unrecognized value for \"locked\" configuration "
 "(\"%s\"). Supported values are: \"%s\", \"%s\"."
+msgstr ""
+
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:340
+#, php-format
+msgid ""
+"Task status (\"%s\") has unrecognized value for \"mood\" configuration "
+"(\"%s\"). Supported values are: %s."
 msgstr ""
 
 #: src/applications/project/trigger/PhabricatorProjectTriggerManiphestStatusRule.php:26
@@ -61095,6 +61322,10 @@ msgid ""
 "signature and complete the process."
 msgstr ""
 
+#: src/applications/people/mood/PhabricatorUserMood.php:66
+msgid "That already existed."
+msgstr ""
+
 #: src/applications/auth/controller/PhabricatorEmailLoginController.php:95
 msgid ""
 "That email address is not verified, but the account it is connected to has at"
@@ -61219,7 +61450,7 @@ msgid ""
 "both."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3070
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3071
 #, php-format
 msgid ""
 "The %s policy of this object would no longer allow you to %s the object."
@@ -62043,7 +62274,7 @@ msgstr ""
 msgid "The contact number."
 msgstr ""
 
-#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:109
+#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:106
 msgid ""
 "The content for this message can only be transmitted over a secure channel. "
 "To view the message content, follow this link:"
@@ -62868,7 +63099,7 @@ msgstr ""
 msgid "The object PHID of the object (usually a diff or commit) being built."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3790
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3791
 msgid ""
 "The object being edited does not implement any standard interfaces (like "
 "PhabricatorSubscribableInterface) which allow CCs to be generated "
@@ -63143,6 +63374,11 @@ msgstr ""
 msgid "The raw, default, and effective I/O Type settings."
 msgstr ""
 
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:77
+#, php-format
+msgid "The real name can be no longer than %s characters."
+msgstr ""
+
 #: src/applications/oauthserver/editor/PhabricatorOAuthServerEditEngine.php:88
 msgid "The redirect URI for OAuth handshakes."
 msgstr ""
@@ -63330,7 +63566,7 @@ msgid ""
 "a human shield, keeping it safe from prying eyes. Protect company secrets!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3089
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3090
 #, php-format
 msgid ""
 "The selected %s policy excludes you. Choose a %s policy which allows you to "
@@ -63583,7 +63819,7 @@ msgstr ""
 msgid "The task already has the selected priority."
 msgstr ""
 
-#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:197
+#: src/applications/maniphest/xaction/ManiphestTaskStatusTransaction.php:210
 msgid "The task already has the selected status."
 msgstr ""
 
@@ -64117,26 +64353,26 @@ msgstr ""
 msgid "Things before they were cool."
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:35
+#: src/applications/people/mood/PhabricatorUserMood.php:37
 msgid "Thinking"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:914
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:941
 #, php-format
 msgid "This %s already has that edit policy."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:922
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:949
 #, php-format
 msgid "This %s already has that interact policy."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:918
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:945
 #, php-format
 msgid "This %s already has that join policy."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:910
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:937
 #, php-format
 msgid "This %s already has that view policy."
 msgstr ""
@@ -66739,7 +66975,7 @@ msgid ""
 "This object has special rules which override normal object policy rules:"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:929
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:956
 msgid "This object is already in that space."
 msgstr ""
 
@@ -67948,7 +68184,7 @@ msgstr ""
 msgid "This section should have multiple properties with the same name."
 msgstr ""
 
-#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:104
+#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:101
 msgid "This secure message is notifying you of a change to this object:"
 msgstr ""
 
@@ -68223,7 +68459,7 @@ msgstr ""
 msgid "This software is running in silent mode."
 msgstr ""
 
-#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:170
+#: src/applications/metamta/engine/PhabricatorMailEmailEngine.php:189
 #, php-format
 msgid ""
 "This software is running in silent mode. See `%s` in the configuration to "
@@ -68544,30 +68780,30 @@ msgstr ""
 msgid "This trait is not documented."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5458
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5686
 msgid ""
 "This transaction group requires MFA to apply, but the Editor was not "
 "configured with a Cancel URI. This workflow can not perform an MFA check."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5448
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5676
 msgid ""
 "This transaction group requires MFA to apply, but the Editor was not "
 "configured with a Request. This workflow can not perform an MFA check."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5442
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:5670
 msgid ""
 "This transaction group requires MFA to apply, but you can not provide an MFA "
 "response via Conduit. Edit this object via the web UI."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1813
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1814
 #, php-format
 msgid "This transaction is supposed to have an %s set, but it does not!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1821
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1822
 #, php-format
 msgid ""
 "This transaction should generate its %s automatically, but has already had "
@@ -68741,7 +68977,7 @@ msgstr ""
 msgid "Thu"
 msgstr ""
 
-#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:70
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:71
 msgid "Thumbgrid (100px)"
 msgstr ""
 
@@ -68764,7 +69000,7 @@ msgstr ""
 msgid "Time Format"
 msgstr ""
 
-#: src/applications/phrequent/engineextension/PhrequentCurtainExtension.php:87
+#: src/applications/phrequent/engineextension/PhrequentCurtainExtension.php:105
 msgid "Time Spent"
 msgstr ""
 
@@ -69536,6 +69772,8 @@ msgstr ""
 
 #: src/applications/config/controller/services/PhabricatorConfigCacheController.php:83
 #: src/applications/xhprof/view/PhabricatorXHProfProfileTopLevelView.php:57
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:287
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:300
 #: src/applications/maniphest/controller/ManiphestReportController.php:382
 msgid "Total"
 msgstr ""
@@ -69591,17 +69829,17 @@ msgstr ""
 msgid "Track only these branches."
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:168
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:185
 #, php-format
 msgid "Tracked %s"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:177
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:194
 #, php-format
 msgid "Tracked %s so far"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:151
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:171
 #, php-format
 msgid "Tracked: %s"
 msgstr ""
@@ -69621,14 +69859,14 @@ msgstr ""
 msgid "Transaction %s (of type %s) has unexpected data, skipping."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:404
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:407
 #, php-format
 msgid ""
 "Transaction (\"%s\", of type \"%s\") requires a handle (\"%s\") that it did "
 "not load."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:939
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:966
 #, php-format
 msgid "Transaction (of type \"%s\") has no effect."
 msgstr ""
@@ -69653,18 +69891,18 @@ msgstr ""
 msgid "Transaction comment must not yet have a PHID!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2709
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2710
 msgid ""
 "Transaction edge data must either be the edge PHID or an edge specification "
 "dictionary."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2728
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:2729
 #, php-format
 msgid "Transaction edge specification contains unexpected key \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1831
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1832
 #, php-format
 msgid ""
 "Transaction has type \"%s\", but that transaction type is not supported by "
@@ -69682,7 +69920,7 @@ msgstr ""
 msgid "Transaction must have a PHID before calling %s!"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:420
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:423
 msgid "Transaction requires handles and it did not load them."
 msgstr ""
 
@@ -69698,19 +69936,19 @@ msgid ""
 "\"beforePHIDs\"."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:516
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:517
 #, php-format
 msgid ""
 "Transaction type %s is deprecated as non-modular transactions. Found in "
 "transaction class `%s` for object of type `%s`. see %s."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:863
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:864
 #, php-format
 msgid "Transaction type '%s' is missing an external apply implementation!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:853
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:854
 #, php-format
 msgid "Transaction type '%s' is missing an internal apply implementation!"
 msgstr ""
@@ -69727,7 +69965,12 @@ msgid ""
 " names as keys."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2298
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2255
+#, php-format
+msgid "Transaction with key \"%s\" has invalid mood \"%s\". Valid moods are: %s."
+msgstr ""
+
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2339
 #, php-format
 msgid ""
 "Transaction with key \"%s\" has invalid type \"%s\". This type is not "
@@ -69742,7 +69985,7 @@ msgstr ""
 msgid "Transactions"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1922
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1949
 msgid ""
 "Transactions are visible to users that can see the object which was acted "
 "upon. Some transactions - in particular, comments - are editable by the "
@@ -70343,7 +70586,7 @@ msgid ""
 " Each order alias and key must be unique and identify a single order."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2584
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2625
 #, php-format
 msgid ""
 "Two bulk edit groups have the same key (\"%s\"). Each bulk edit group must "
@@ -71082,7 +71325,7 @@ msgstr ""
 #: src/applications/phurl/phid/PhabricatorPhurlURLPHIDType.php:8
 #: src/applications/phurl/editor/PhabricatorPhurlURLEditEngine.php:53
 #: src/applications/phurl/editor/PhabricatorPhurlURLEditEngine.php:87
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:155
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:183
 msgid "URL"
 msgstr ""
 
@@ -72455,11 +72698,11 @@ msgstr ""
 msgid "Unit Test"
 msgstr ""
 
-#: src/applications/metamta/adapter/PhabricatorMailTestAdapter.php:59
+#: src/applications/metamta/adapter/PhabricatorMailTestAdapter.php:69
 msgid "Unit Test (Permanent)"
 msgstr ""
 
-#: src/applications/metamta/adapter/PhabricatorMailTestAdapter.php:64
+#: src/applications/metamta/adapter/PhabricatorMailTestAdapter.php:74
 msgid "Unit Test (Temporary)"
 msgstr ""
 
@@ -72502,7 +72745,7 @@ msgstr ""
 #: src/infrastructure/status/PhabricatorObjectStatus.php:49
 #: src/infrastructure/contentsource/PhabricatorUnknownContentSource.php:11
 #: src/applications/herald/storage/HeraldWebhook.php:99
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1859
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1886
 #, php-format
 msgid "Unknown (\"%s\")"
 msgstr ""
@@ -72837,7 +73080,7 @@ msgstr ""
 msgid "Unknown edit string \"%s\"!"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:117
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:148
 #, php-format
 msgid "Unknown ended '%s'!"
 msgstr ""
@@ -72968,11 +73211,6 @@ msgstr ""
 #: src/applications/meta/query/PhabricatorApplicationQuery.php:163
 #, php-format
 msgid "Unknown order \"%s\"!"
-msgstr ""
-
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:68
-#, php-format
-msgid "Unknown order \"%s\"."
 msgstr ""
 
 #: src/applications/transactions/management/PhorgeTransactionManagementListWorkflow.php:148
@@ -73502,7 +73740,7 @@ msgstr ""
 msgid "Unsupported action \"%s\"."
 msgstr ""
 
-#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2715
+#: src/applications/transactions/editengine/PhabricatorEditEngine.php:2756
 #, php-format
 msgid "Unsupported bulk edit type \"%s\"."
 msgstr ""
@@ -73836,7 +74074,7 @@ msgstr ""
 msgid "Update the task description."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1532
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1559
 #: src/applications/differential/xaction/DifferentialRevisionUpdateTransaction.php:125
 #: src/applications/oauthserver/panel/PhabricatorOAuthServerAuthorizationsSettingsPanel.php:123
 #: src/applications/uiexample/examples/PHUIHovercardUIExample.php:34
@@ -74574,6 +74812,12 @@ msgid ""
 " extra information to users, or store build results."
 msgstr ""
 
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:82
+msgid ""
+"Use this to correct the real name of a user, for example after a typo when "
+"the account was created. The change is recorded in the account history."
+msgstr ""
+
 #: src/applications/project/controller/trigger/PhabricatorProjectTriggerViewController.php:156
 msgid "Used by Columns"
 msgstr ""
@@ -74859,6 +75103,10 @@ msgstr ""
 msgid "User who is responsible for the task."
 msgstr ""
 
+#: src/applications/phrequent/storage/PhrequentUserTime.php:102
+msgid "User who tracked the time."
+msgstr ""
+
 #: src/applications/oauthserver/controller/PhabricatorOAuthServerTokenController.php:155
 #, php-format
 msgid "User with PHID %s not found."
@@ -74875,10 +75123,10 @@ msgid "User's Projects: Invalid User"
 msgstr ""
 
 #: src/applications/people/query/PhabricatorPeopleSearchEngine.php:338
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:65
 #: src/applications/people/controller/PhabricatorPeopleNewController.php:166
 #: src/applications/people/management/PhorgePeopleManagementDisplayWorkflow.php:80
 #: src/applications/people/management/PhorgePeopleManagementDisplayWorkflow.php:158
-#: src/applications/auth/provider/PhabricatorPasswordAuthProvider.php:139
 msgid "Username"
 msgstr ""
 
@@ -74950,7 +75198,7 @@ msgstr ""
 #: src/applications/people/query/PhabricatorPeopleLogSearchEngine.php:75
 #: src/applications/people/editor/PhabricatorUserEditEngine.php:13
 #: src/applications/people/editor/PhabricatorUserTransactionEditor.php:11
-#: src/applications/phrequent/query/PhrequentSearchEngine.php:68
+#: src/applications/phrequent/query/PhrequentSearchEngine.php:25
 msgid "Users"
 msgstr ""
 
@@ -75122,7 +75370,7 @@ msgstr ""
 msgid "Valid Setting"
 msgstr ""
 
-#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:499
+#: src/applications/maniphest/config/PhabricatorManiphestConfigOptions.php:504
 msgid "Valid setting"
 msgstr ""
 
@@ -75257,7 +75505,7 @@ msgstr ""
 msgid "Value for index \"%s\" should be a dictionary."
 msgstr ""
 
-#: src/applications/maniphest/constants/ManiphestTaskStatus.php:276
+#: src/applications/maniphest/constants/ManiphestTaskStatus.php:311
 #: src/applications/maniphest/constants/ManiphestTaskPriority.php:219
 #, php-format
 msgid "Value for key \"%s\" should be a dictionary."
@@ -75587,7 +75835,7 @@ msgstr ""
 msgid "View Active Keys"
 msgstr ""
 
-#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:198
+#: src/applications/people/controller/PhabricatorPeopleProfileManageController.php:206
 msgid "View Activity Log"
 msgstr ""
 
@@ -75732,7 +75980,7 @@ msgstr ""
 msgid "View Handle"
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1698
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:1725
 msgid "View Herald Transcript"
 msgstr ""
 
@@ -75858,6 +76106,10 @@ msgstr ""
 
 #: src/applications/project/controller/PhabricatorProjectBoardViewController.php:766
 msgid "View Tasks as Query"
+msgstr ""
+
+#: src/applications/phrequent/engineextension/PhrequentCurtainExtension.php:102
+msgid "View Time Log"
 msgstr ""
 
 #: src/applications/files/controller/PhabricatorFileViewController.php:168
@@ -77565,7 +77817,7 @@ msgstr ""
 msgid "Workboard: %s"
 msgstr ""
 
-#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:78
+#: src/applications/files/transform/PhabricatorFileThumbnailTransform.php:79
 msgid "Workcard (526px)"
 msgstr ""
 
@@ -77668,7 +77920,7 @@ msgstr ""
 msgid "Workspace Name"
 msgstr ""
 
-#: src/applications/people/mood/PhabricatorUserMood.php:47
+#: src/applications/people/mood/PhabricatorUserMood.php:49
 msgid "Worried"
 msgstr ""
 
@@ -78562,17 +78814,17 @@ msgstr ""
 msgid "You can not add subprojects to this project."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1780
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1788
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1781
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1789
 #, php-format
 msgid "You can not apply transactions which already have %s!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1773
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1774
 msgid "You can not apply transactions which already have IDs/PHIDs!"
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1796
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:1797
 msgid "You can not apply transactions which already have commentVersions!"
 msgstr ""
 
@@ -78654,6 +78906,12 @@ msgstr ""
 msgid ""
 "You can not change members of a project with subprojects directly. Members of"
 " any subproject are automatically members of the parent project."
+msgstr ""
+
+#: src/applications/people/controller/PhabricatorPeopleRealNameController.php:30
+msgid ""
+"You can not change the real name of other users because you are not an "
+"administrator. You can change your own real name by editing your profile."
 msgstr ""
 
 #: src/applications/repository/xaction/PhabricatorRepositoryVCSTransaction.php:30
@@ -78952,7 +79210,7 @@ msgid ""
 " author of a revision can plan changes to it."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:907
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:934
 msgid "You can not post an empty comment."
 msgstr ""
 
@@ -79204,13 +79462,13 @@ msgid ""
 "can not be made writable. Turn off IO for the other URI first."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3140
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3141
 msgid ""
 "You can not shift this object in the selected space, because the space does "
 "not exist or you do not have access to it."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3156
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3157
 msgid ""
 "You can not shift this object into the selected space, because the space is "
 "archived. Objects can not be created inside (or moved into) archived spaces."
@@ -79222,7 +79480,7 @@ msgid ""
 "in."
 msgstr ""
 
-#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:934
+#: src/applications/transactions/storage/PhabricatorApplicationTransaction.php:961
 msgid "You can not sign a transaction group that has no other effects."
 msgstr ""
 
@@ -79690,7 +79948,7 @@ msgid ""
 "You do not have access to the application which provides this API method."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3203
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3204
 #, php-format
 msgid ""
 "You do not have any MFA factors attached to your account, so you can not sign"
@@ -80357,6 +80615,10 @@ msgstr ""
 msgid "You must be an administrator to approve users."
 msgstr ""
 
+#: src/applications/people/xaction/PhabricatorUserRealNameTransaction.php:62
+msgid "You must be an administrator to change the real name of users."
+msgstr ""
+
 #: src/applications/people/xaction/PhabricatorUserEmpowerTransaction.php:44
 msgid "You must be an administrator to create administrators."
 msgstr ""
@@ -80485,7 +80747,7 @@ msgstr ""
 msgid "You must choose a source type."
 msgstr ""
 
-#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3128
+#: src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php:3129
 msgid "You must choose a space for this object."
 msgstr ""
 
@@ -81577,19 +81839,19 @@ msgstr ""
 msgid "branch (git/hg)"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:252
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:290
 msgid "by furthest end date"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:250
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:288
 msgid "by furthest start date"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:253
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:291
 msgid "by nearest end date"
 msgstr ""
 
-#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:251
+#: src/applications/phrequent/query/PhrequentUserTimeQuery.php:289
 msgid "by nearest start date"
 msgstr ""
 
@@ -81647,10 +81909,6 @@ msgstr ""
 
 #: src/applications/repository/storage/PhabricatorRepositoryPushLog.php:101
 msgid "dangerous change"
-msgstr ""
-
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:153
-msgid "data"
 msgstr ""
 
 #: scripts/diviner/diviner.php:9
@@ -82015,7 +82273,7 @@ msgstr ""
 msgid "mysqli->real_connect() failed: %s"
 msgstr ""
 
-#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:154
+#: src/applications/remarkup/remarkupcontroller/PhabricatorRemarkupControl.php:182
 msgid "name"
 msgstr ""
 

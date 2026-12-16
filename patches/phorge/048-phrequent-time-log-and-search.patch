@@ -1,0 +1,678 @@
+From 74307cd7da354fe134209fb5bf9bc1bda123d633 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Wed, 16 Dec 2026 10:46:30 +0100
+Subject: [PATCH] Phrequent: time log per object, summary, and
+ "phrequent.search"
+
+Tracked time was only visible as a total per user in the "Time Spent"
+curtain panel; there was no way to see the time blocks behind it or to
+read them through Conduit.
+
+- Modernize PhrequentSearchEngine to search fields: users, objects,
+  ended, start date range. Old saved queries keep working ("ended" and
+  "order" constants are mapped).
+- Add "phrequent.search", returning user, object, note, start, end and
+  the net duration (time where work on another object preempted the
+  block is not counted, like in the curtain panel).
+- Show a summary above the results: net time per user and month, with
+  totals.
+- Link the durations in the "Time Spent" panel to the filtered time log,
+  plus a "View Time Log" link for the object.
+- Fix paging past running blocks when ordering by end date (a null end
+  date was cast to 0 in the paging map).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/__phutil_library_map__.php                |   3 +
+ .../PhrequentSearchConduitAPIMethod.php       |  18 ++
+ .../PhrequentCurtainExtension.php             |  34 ++-
+ .../phrequent/query/PhrequentSearchEngine.php | 248 +++++++++++++-----
+ .../query/PhrequentUserTimeQuery.php          |  88 +++++--
+ .../phrequent/storage/PhrequentUserTime.php   |  78 +++++-
+ 6 files changed, 378 insertions(+), 91 deletions(-)
+ create mode 100644 src/applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php
+
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index 60556d73c8..c21e7b4cb5 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -5486,6 +5486,7 @@ phutil_register_library_map(array(
+     'PhrequentListController' => 'applications/phrequent/controller/PhrequentListController.php',
+     'PhrequentPopConduitAPIMethod' => 'applications/phrequent/conduit/PhrequentPopConduitAPIMethod.php',
+     'PhrequentPushConduitAPIMethod' => 'applications/phrequent/conduit/PhrequentPushConduitAPIMethod.php',
++    'PhrequentSearchConduitAPIMethod' => 'applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php',
+     'PhrequentSearchEngine' => 'applications/phrequent/query/PhrequentSearchEngine.php',
+     'PhrequentTimeBlock' => 'applications/phrequent/storage/PhrequentTimeBlock.php',
+     'PhrequentTimeBlockTestCase' => 'applications/phrequent/storage/__tests__/PhrequentTimeBlockTestCase.php',
+@@ -12217,6 +12218,7 @@ phutil_register_library_map(array(
+     'PhrequentListController' => 'PhrequentController',
+     'PhrequentPopConduitAPIMethod' => 'PhrequentConduitAPIMethod',
+     'PhrequentPushConduitAPIMethod' => 'PhrequentConduitAPIMethod',
++    'PhrequentSearchConduitAPIMethod' => 'PhabricatorSearchEngineAPIMethod',
+     'PhrequentSearchEngine' => 'PhabricatorApplicationSearchEngine',
+     'PhrequentTimeBlock' => 'Phobject',
+     'PhrequentTimeBlockTestCase' => 'PhabricatorTestCase',
+@@ -12228,6 +12230,7 @@ phutil_register_library_map(array(
+     'PhrequentUserTime' => array(
+       'PhrequentDAO',
+       'PhabricatorPolicyInterface',
++      'PhabricatorConduitResultInterface',
+     ),
+     'PhrequentUserTimeQuery' => 'PhabricatorCursorPagedPolicyAwareQuery',
+     'PhrictionChangeType' => 'PhrictionConstants',
+diff --git a/src/applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php b/src/applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php
+new file mode 100644
+index 0000000000..204cf215b6
+--- /dev/null
++++ b/src/applications/phrequent/conduit/PhrequentSearchConduitAPIMethod.php
+@@ -0,0 +1,18 @@
++<?php
++
++final class PhrequentSearchConduitAPIMethod
++  extends PhabricatorSearchEngineAPIMethod {
++
++  public function getAPIMethodName() {
++    return 'phrequent.search';
++  }
++
++  public function newSearchEngine() {
++    return new PhrequentSearchEngine();
++  }
++
++  public function getMethodSummary() {
++    return pht('Read information about tracked time.');
++  }
++
++}
+diff --git a/src/applications/phrequent/engineextension/PhrequentCurtainExtension.php b/src/applications/phrequent/engineextension/PhrequentCurtainExtension.php
+index 5ec09bc913..1b710350f2 100644
+--- a/src/applications/phrequent/engineextension/PhrequentCurtainExtension.php
++++ b/src/applications/phrequent/engineextension/PhrequentCurtainExtension.php
+@@ -78,15 +78,45 @@ final class PhrequentCurtainExtension
+         $duration,
+         $levels = 3);
+ 
+-      $item->setNote($duration_display);
++      $item->setNote(
++        phutil_tag(
++          'a',
++          array(
++            'href' => $this->getTimeLogURI($object, $user_phid),
++          ),
++          $duration_display));
+ 
+       $status_view->addItem($item);
+     }
+ 
++    $log_link = phutil_tag(
++      'div',
++      array(
++        'class' => 'mlt',
++      ),
++      phutil_tag(
++        'a',
++        array(
++          'href' => $this->getTimeLogURI($object, null),
++        ),
++        pht('View Time Log')));
++
+     return $this->newPanel()
+       ->setHeaderText(pht('Time Spent'))
+       ->setOrder(40000)
+-      ->appendChild($status_view);
++      ->appendChild($status_view)
++      ->appendChild($log_link);
++  }
++
++  private function getTimeLogURI($object, $user_phid) {
++    $uri = id(new PhutilURI('/phrequent/'))
++      ->replaceQueryParam('objectPHIDs', $object->getPHID());
++
++    if ($user_phid !== null) {
++      $uri->replaceQueryParam('userPHIDs', $user_phid);
++    }
++
++    return (string)$uri;
+   }
+ 
+ }
+diff --git a/src/applications/phrequent/query/PhrequentSearchEngine.php b/src/applications/phrequent/query/PhrequentSearchEngine.php
+index 1137356b9b..55d807ca4f 100644
+--- a/src/applications/phrequent/query/PhrequentSearchEngine.php
++++ b/src/applications/phrequent/query/PhrequentSearchEngine.php
+@@ -14,71 +14,92 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+     return $saved->getParameter('limit', 1000);
+   }
+ 
+-  public function buildSavedQueryFromRequest(AphrontRequest $request) {
+-    $saved = new PhabricatorSavedQuery();
+-
+-    $saved->setParameter(
+-      'userPHIDs',
+-      $this->readUsersFromRequest($request, 'users'));
+-
+-    $saved->setParameter('ended', $request->getStr('ended'));
++  public function newQuery() {
++    return id(new PhrequentUserTimeQuery())
++      ->needPreemptingEvents(true);
++  }
+ 
+-    $saved->setParameter('order', $request->getStr('order'));
++  protected function buildCustomSearchFields() {
++    return array(
++      id(new PhabricatorUsersSearchField())
++        ->setLabel(pht('Users'))
++        ->setKey('userPHIDs')
++        ->setAliases(array('users', 'user'))
++        ->setDescription(pht('Find time tracked by these users.')),
++      id(new PhabricatorPHIDsSearchField())
++        ->setLabel(pht('Objects'))
++        ->setKey('objectPHIDs')
++        ->setAliases(array('objects', 'object'))
++        ->setDescription(pht('Find time tracked on these objects.')),
++      id(new PhabricatorSearchThreeStateField())
++        ->setLabel(pht('Ended'))
++        ->setKey('ended')
++        ->setOptions(
++          pht('Show All'),
++          pht('Show Only Ended'),
++          pht('Show Only Running'))
++        ->setDescription(
++          pht(
++            'Pass true to find only time blocks which have ended, or false '.
++            'to find only time blocks which are still running.')),
++      id(new PhabricatorSearchDateField())
++        ->setLabel(pht('Started After'))
++        ->setKey('startedStart')
++        ->setDescription(
++          pht('Find time blocks which started at or after this time.')),
++      id(new PhabricatorSearchDateField())
++        ->setLabel(pht('Started Before'))
++        ->setKey('startedEnd')
++        ->setDescription(
++          pht('Find time blocks which started at or before this time.')),
++    );
++  }
+ 
+-    return $saved;
++  protected function willUseSavedQuery(PhabricatorSavedQuery $saved) {
++    // Older saved queries stored "ended" as one of the "ENDED_*" constants.
++    $ended = $saved->getParameter('ended');
++    if (is_int($ended) || (is_string($ended) && ctype_digit($ended))) {
++      switch ((int)$ended) {
++        case PhrequentUserTimeQuery::ENDED_YES:
++          $ended = true;
++          break;
++        case PhrequentUserTimeQuery::ENDED_NO:
++          $ended = false;
++          break;
++        default:
++          $ended = null;
++          break;
++      }
++      $saved->setParameter('ended', $ended);
++    }
+   }
+ 
+-  public function buildQueryFromSavedQuery(PhabricatorSavedQuery $saved) {
+-    $query = id(new PhrequentUserTimeQuery())
+-      ->needPreemptingEvents(true);
++  protected function buildQueryFromParameters(array $map) {
++    $query = $this->newQuery();
+ 
+-    $user_phids = $saved->getParameter('userPHIDs');
+-    if ($user_phids) {
+-      $query->withUserPHIDs($user_phids);
++    if ($map['userPHIDs']) {
++      $query->withUserPHIDs($map['userPHIDs']);
+     }
+ 
+-    $ended = $saved->getParameter('ended');
+-    if ($ended != null) {
+-      $query->withEnded($ended);
++    if ($map['objectPHIDs']) {
++      $query->withObjectPHIDs($map['objectPHIDs']);
+     }
+ 
+-    $order = $saved->getParameter('order');
+-    if ($order != null) {
+-      $query->setOrder($order);
++    if ($map['ended'] !== null) {
++      if ($map['ended']) {
++        $query->withEnded(PhrequentUserTimeQuery::ENDED_YES);
++      } else {
++        $query->withEnded(PhrequentUserTimeQuery::ENDED_NO);
++      }
+     }
+ 
+-    return $query;
+-  }
++    if ($map['startedStart'] !== null || $map['startedEnd'] !== null) {
++      $query->withDateStartedBetween(
++        $map['startedStart'],
++        $map['startedEnd']);
++    }
+ 
+-  public function buildSearchForm(
+-    AphrontFormView $form,
+-    PhabricatorSavedQuery $saved_query) {
+-
+-    $user_phids = $saved_query->getParameter('userPHIDs', array());
+-    $ended = $saved_query->getParameter(
+-      'ended', PhrequentUserTimeQuery::ENDED_ALL);
+-    $order = $saved_query->getParameter(
+-      'order', PhrequentUserTimeQuery::ORDER_ENDED_DESC);
+-
+-    $form
+-      ->appendControl(
+-        id(new AphrontFormTokenizerControl())
+-          ->setDatasource(new PhabricatorPeopleDatasource())
+-          ->setName('users')
+-          ->setLabel(pht('Users'))
+-          ->setValue($user_phids))
+-      ->appendChild(
+-        id(new AphrontFormSelectControl())
+-          ->setLabel(pht('Ended'))
+-          ->setName('ended')
+-          ->setValue($ended)
+-          ->setOptions(PhrequentUserTimeQuery::getEndedSearchOptions()))
+-      ->appendChild(
+-        id(new AphrontFormSelectControl())
+-          ->setLabel(pht('Order'))
+-          ->setName('order')
+-          ->setValue($order)
+-          ->setOptions(PhrequentUserTimeQuery::getOrderSearchOptions()));
++    return $query;
+   }
+ 
+   protected function getURI($path) {
+@@ -98,12 +119,10 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+ 
+     switch ($query_key) {
+       case 'all':
+-        return $query
+-          ->setParameter('order', PhrequentUserTimeQuery::ORDER_ENDED_DESC);
++        return $query;
+       case 'tracking':
+         return $query
+-          ->setParameter('ended', PhrequentUserTimeQuery::ENDED_NO)
+-          ->setParameter('order', PhrequentUserTimeQuery::ORDER_ENDED_DESC);
++          ->setParameter('ended', false);
+     }
+ 
+     return parent::buildSavedQueryFromBuiltin($query_key);
+@@ -115,7 +134,7 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+     return array_mergev(
+       array(
+         mpull($usertimes, 'getUserPHID'),
+-        mpull($usertimes, 'getObjectPHID'),
++        array_filter(mpull($usertimes, 'getObjectPHID')),
+       ));
+   }
+ 
+@@ -130,6 +149,7 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+     array $handles) {
+     assert_instances_of($usertimes, PhrequentUserTime::class);
+     $viewer = $this->requireViewer();
++    $now = PhabricatorTime::getNow();
+ 
+     $view = id(new PHUIObjectItemListView())
+       ->setUser($viewer);
+@@ -154,10 +174,7 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+       $started_date = phabricator_date($usertime->getDateStarted(), $viewer);
+       $item->addIcon('none', $started_date);
+ 
+-      $block = new PhrequentTimeBlock(array($usertime));
+-      $time_spent = $block->getTimeSpentOnObject(
+-        $usertime->getObjectPHID(),
+-        PhabricatorTime::getNow());
++      $time_spent = $usertime->getTimeSpent($now);
+ 
+       $time_spent = $time_spent == 0 ? 'none' :
+         phutil_format_relative_time_detailed($time_spent);
+@@ -196,9 +213,114 @@ final class PhrequentSearchEngine extends PhabricatorApplicationSearchEngine {
+     }
+ 
+     $result = new PhabricatorApplicationSearchResultView();
+-    $result->setObjectList($view);
++
++    if ($usertimes) {
++      $result->setContent(
++        array(
++          $this->renderSummary($usertimes, $handles, $now),
++          $view,
++        ));
++    } else {
++      $result->setObjectList($view);
++    }
+ 
+     return $result;
+   }
+ 
++  /**
++   * Summarize the tracked time by user and by month.
++   *
++   * Months are taken from the start of each time block, in the viewer's
++   * timezone. Durations exclude time where the block was preempted by work
++   * on another object, like the "Time Spent" panel does.
++   *
++   * @param array<PhrequentUserTime> $usertimes
++   * @param array<PhabricatorObjectHandle> $handles
++   * @param int $now
++   */
++  private function renderSummary(array $usertimes, array $handles, $now) {
++    $viewer = $this->requireViewer();
++
++    $user_phids = array();
++    $months = array();
++    $cells = array();
++    $user_totals = array();
++    $month_totals = array();
++    $total = 0;
++
++    foreach ($usertimes as $usertime) {
++      $user_phid = $usertime->getUserPHID();
++      $month = phabricator_format_local_time(
++        $usertime->getDateStarted(),
++        $viewer,
++        'Y-m');
++      $spent = (int)$usertime->getTimeSpent($now);
++
++      $user_phids[$user_phid] = true;
++      $months[$month] = true;
++
++      if (!isset($cells[$month][$user_phid])) {
++        $cells[$month][$user_phid] = 0;
++      }
++      $cells[$month][$user_phid] += $spent;
++
++      $user_totals[$user_phid] = idx($user_totals, $user_phid, 0) + $spent;
++      $month_totals[$month] = idx($month_totals, $month, 0) + $spent;
++      $total += $spent;
++    }
++
++    $months = array_keys($months);
++    sort($months);
++    $user_phids = array_keys($user_phids);
++
++    $rows = array();
++    foreach ($months as $month) {
++      $row = array($month);
++      foreach ($user_phids as $user_phid) {
++        $row[] = $this->formatSummaryDuration(
++          idx($cells[$month], $user_phid, 0));
++      }
++      $row[] = $this->formatSummaryDuration($month_totals[$month]);
++      $rows[] = $row;
++    }
++
++    $row = array(pht('Total'));
++    foreach ($user_phids as $user_phid) {
++      $row[] = $this->formatSummaryDuration($user_totals[$user_phid]);
++    }
++    $row[] = $this->formatSummaryDuration($total);
++    $rows[] = $row;
++
++    $headers = array(pht('Month'));
++    $classes = array('pri');
++    foreach ($user_phids as $user_phid) {
++      $headers[] = $handles[$user_phid]->renderLink();
++      $classes[] = 'right';
++    }
++    $headers[] = pht('Total');
++    $classes[] = 'right';
++
++    $row_classes = array_fill(0, count($rows), null);
++    $row_classes[count($rows) - 1] = 'highlighted';
++
++    $table = id(new AphrontTableView($rows))
++      ->setHeaders($headers)
++      ->setColumnClasses($classes)
++      ->setRowClasses($row_classes);
++
++    return id(new PHUIObjectBoxView())
++      ->setHeaderText(pht('Summary'))
++      ->setBackground(PHUIObjectBoxView::WHITE_CONFIG)
++      ->setTable($table);
++  }
++
++  private function formatSummaryDuration($seconds) {
++    if (!$seconds) {
++      return '-';
++    }
++    $hours = (int)floor($seconds / 3600);
++    $minutes = (int)floor(($seconds % 3600) / 60);
++    return pht('%s h', sprintf('%d:%02d', $hours, $minutes));
++  }
++
+ }
+diff --git a/src/applications/phrequent/query/PhrequentUserTimeQuery.php b/src/applications/phrequent/query/PhrequentUserTimeQuery.php
+index bedf8ef11e..abf82b06f8 100644
+--- a/src/applications/phrequent/query/PhrequentUserTimeQuery.php
++++ b/src/applications/phrequent/query/PhrequentUserTimeQuery.php
+@@ -21,6 +21,8 @@ final class PhrequentUserTimeQuery
+   private $userPHIDs;
+   private $objectPHIDs;
+   private $ended = self::ENDED_ALL;
++  private $dateStartedMin;
++  private $dateStartedMax;
+ 
+   private $needPreemptingEvents;
+ 
+@@ -44,33 +46,48 @@ final class PhrequentUserTimeQuery
+     return $this;
+   }
+ 
+-  public function setOrder($order) {
+-    switch ($order) {
+-      case self::ORDER_ID_ASC:
+-        $this->setOrderVector(array('-id'));
+-        break;
+-      case self::ORDER_ID_DESC:
+-        $this->setOrderVector(array('id'));
+-        break;
+-      case self::ORDER_STARTED_ASC:
+-        $this->setOrderVector(array('-start', '-id'));
+-        break;
+-      case self::ORDER_STARTED_DESC:
+-        $this->setOrderVector(array('start', 'id'));
+-        break;
+-      case self::ORDER_ENDED_ASC:
+-        $this->setOrderVector(array('-end', '-id'));
+-        break;
+-      case self::ORDER_ENDED_DESC:
+-        $this->setOrderVector(array('end', 'id'));
+-        break;
+-      default:
+-        throw new Exception(pht('Unknown order "%s".', $order));
+-    }
+-
++  public function withDateStartedBetween($min, $max) {
++    $this->dateStartedMin = $min;
++    $this->dateStartedMax = $max;
+     return $this;
+   }
+ 
++  public function newResultObject() {
++    return new PhrequentUserTime();
++  }
++
++  public function getBuiltinOrders() {
++    // The numeric aliases keep the legacy "ORDER_*" constants (and saved
++    // queries which stored them) working with "setOrder()".
++    $orders = array(
++      'ended' => array(
++        'vector' => array('end', 'id'),
++        'name' => pht('End Date (Newest First)'),
++        'aliases' => array((string)self::ORDER_ENDED_DESC),
++      ),
++      '-ended' => array(
++        'vector' => array('-end', '-id'),
++        'name' => pht('End Date (Oldest First)'),
++        'aliases' => array((string)self::ORDER_ENDED_ASC),
++      ),
++      'started' => array(
++        'vector' => array('start', 'id'),
++        'name' => pht('Start Date (Newest First)'),
++        'aliases' => array((string)self::ORDER_STARTED_DESC),
++      ),
++      '-started' => array(
++        'vector' => array('-start', '-id'),
++        'name' => pht('Start Date (Oldest First)'),
++        'aliases' => array((string)self::ORDER_STARTED_ASC),
++      ),
++    ) + parent::getBuiltinOrders();
++
++    $orders['newest']['aliases'][] = (string)self::ORDER_ID_DESC;
++    $orders['oldest']['aliases'][] = (string)self::ORDER_ID_ASC;
++
++    return $orders;
++  }
++
+   public function needPreemptingEvents($need_events) {
+     $this->needPreemptingEvents = $need_events;
+     return $this;
+@@ -100,6 +117,20 @@ final class PhrequentUserTimeQuery
+         $this->objectPHIDs);
+     }
+ 
++    if ($this->dateStartedMin !== null) {
++      $where[] = qsprintf(
++        $conn,
++        'dateStarted >= %d',
++        $this->dateStartedMin);
++    }
++
++    if ($this->dateStartedMax !== null) {
++      $where[] = qsprintf(
++        $conn,
++        'dateStarted <= %d',
++        $this->dateStartedMax);
++    }
++
+     switch ($this->ended) {
+       case self::ENDED_ALL:
+         break;
+@@ -137,10 +168,17 @@ final class PhrequentUserTimeQuery
+   }
+ 
+   protected function newPagingMapFromPartialObject($object) {
++    // Blocks which are still running have no end date. Keep it null, so
++    // paging past them works with the "null" behavior of the "end" column.
++    $end = $object->getDateEnded();
++    if ($end !== null) {
++      $end = (int)$end;
++    }
++
+     return array(
+       'id' => (int)$object->getID(),
+       'start' => (int)$object->getDateStarted(),
+-      'end' => (int)$object->getDateEnded(),
++      'end' => $end,
+     );
+   }
+ 
+diff --git a/src/applications/phrequent/storage/PhrequentUserTime.php b/src/applications/phrequent/storage/PhrequentUserTime.php
+index 22f97a4eb8..0560f57d86 100644
+--- a/src/applications/phrequent/storage/PhrequentUserTime.php
++++ b/src/applications/phrequent/storage/PhrequentUserTime.php
+@@ -1,7 +1,9 @@
+ <?php
+ 
+ final class PhrequentUserTime extends PhrequentDAO
+-  implements PhabricatorPolicyInterface {
++  implements
++    PhabricatorPolicyInterface,
++    PhabricatorConduitResultInterface {
+ 
+   protected $userPHID;
+   protected $objectPHID;
+@@ -61,6 +63,20 @@ final class PhrequentUserTime extends PhrequentDAO
+     return $this->assertAttached($this->preemptingEvents);
+   }
+ 
++  /**
++   * Time spent on the tracked object during this block, in seconds.
++   *
++   * Requires preempting events: time where work on another object
++   * interrupted this block is not counted.
++   *
++   * @param int $now Epoch used as the end of blocks which are still running.
++   * @return int
++   */
++  public function getTimeSpent($now) {
++    $block = new PhrequentTimeBlock(array($this));
++    return (int)$block->getTimeSpentOnObject($this->getObjectPHID(), $now);
++  }
++
+   public function isPreempted() {
+     if ($this->getDateEnded() !== null) {
+       return false;
+@@ -74,4 +90,64 @@ final class PhrequentUserTime extends PhrequentDAO
+     return false;
+   }
+ 
++
++/* -(  PhabricatorConduitResultInterface  )---------------------------------- */
++
++
++  public function getFieldSpecificationsForConduit() {
++    return array(
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('userPHID')
++        ->setType('phid')
++        ->setDescription(pht('User who tracked the time.')),
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('objectPHID')
++        ->setType('phid?')
++        ->setDescription(pht('Object the time was tracked on, if any.')),
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('note')
++        ->setType('string?')
++        ->setDescription(pht('Note attached to the time block.')),
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('dateStarted')
++        ->setType('int')
++        ->setDescription(pht('Epoch timestamp when tracking started.')),
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('dateEnded')
++        ->setType('int?')
++        ->setDescription(
++          pht(
++            'Epoch timestamp when tracking ended, or null if it is still '.
++            'running.')),
++      id(new PhabricatorConduitSearchFieldSpecification())
++        ->setKey('duration')
++        ->setType('int')
++        ->setDescription(
++          pht(
++            'Seconds spent on the object, excluding time where work on '.
++            'another object interrupted this block. Running blocks are '.
++            'counted up to now.')),
++    );
++  }
++
++  public function getFieldValuesForConduit() {
++    $date_ended = $this->getDateEnded();
++    if ($date_ended !== null) {
++      $date_ended = (int)$date_ended;
++    }
++
++    return array(
++      'userPHID' => $this->getUserPHID(),
++      'objectPHID' => $this->getObjectPHID(),
++      'note' => $this->getNote(),
++      'dateStarted' => (int)$this->getDateStarted(),
++      'dateEnded' => $date_ended,
++      'duration' => $this->getTimeSpent(PhabricatorTime::getNow()),
++    );
++  }
++
++  public function getConduitSearchAttachments() {
++    return array();
++  }
++
+ }
+-- 
+2.47.3
+

@@ -800,3 +800,24 @@ the text, new table as its own block mid-paragraph, Escape in fullscreen
 mode, every row/column action, header toggle, and a 31-row, 9-column table
 from the wiki; parse/format round trips of three wiki tables under Node.
 The table button is hidden on phones and tablets ("nodevice", as before).
+
+### `048-phrequent-time-log-and-search.patch`
+
+Tracked time was only a total per user in the "Time Spent" curtain panel.
+Now the durations there link to the time log filtered to the object (and
+user), plus a "View Time Log" link. The Phrequent search moves to search
+fields (users, objects, ended, start date range; old saved queries keep
+working) and shows a summary above the results: net time per user and
+month, with totals. New Conduit method `phrequent.search` (user, object,
+note, start, end, net duration without preempted time; the time blocks have
+no PHID, so `phid` is null). Also fixes paging past running blocks when
+ordering by end date. German strings in the PO (with four mood strings from
+042/044 whose English had changed, and a duplicate "Delete Column" entry
+from 047 removed). Upstream candidate.
+
+Verification: in a local testenv instance with seeded users, tasks and
+time blocks (one preempted by another task, one still running): curtain
+totals match the summary, filters and paging over Conduit (including past
+a running block), an old saved query with numeric "ended"/"order", push/pop
+still working, screenshots in English and German; unit tests for
+Phrequent, search engines, Conduit methods and `PhorgeI18nTestCase` green.
