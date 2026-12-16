@@ -821,3 +821,18 @@ totals match the summary, filters and paging over Conduit (including past
 a running block), an old saved query with numeric "ended"/"order", push/pop
 still working, screenshots in English and German; unit tests for
 Phrequent, search engines, Conduit methods and `PhorgeI18nTestCase` green.
+
+### `049-conpherence-participant-panels.patch`
+
+Applications could not show anything in a Conpherence room besides the
+messages and participants without changing Conpherence. New
+`ConpherenceParticipantPanelExtension`: a panel below the participant list
+(also in the updates the open page loads), with its own header; an
+extension can limit itself to some rooms (`isPanelEnabled`) and returns
+null to show nothing. First user: the presence of agent sessions from
+phorge-agentthread (T1646). Upstream candidate.
+
+Verification: local testenv instance with phorge-agentthread 0.2.27, a
+room with three participants: no panel before any presence, the panel with
+sessions, thread and representative after pings, both in the view and over
+`/conpherence/participant/<id>/`.

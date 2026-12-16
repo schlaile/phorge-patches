@@ -1,0 +1,150 @@
+From e3ed0cfb01a5f421542eb024d632d2ff99b0ab20 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Wed, 16 Dec 2026 17:55:43 +0100
+Subject: [PATCH] Conpherence: let applications add panels below the
+ participants
+
+ConpherenceParticipantPanelExtension lets an application show what
+belongs to a room below its participant list (for example who is
+present in it right now) without changing Conpherence. A panel can
+limit itself to some rooms and returns null to show nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/__phutil_library_map__.php                |  2 +
+ .../ConpherenceParticipantPanelExtension.php  | 88 +++++++++++++++++++
+ .../view/ConpherenceParticipantView.php       |  3 +
+ 3 files changed, 93 insertions(+)
+ create mode 100644 src/applications/conpherence/extensions/ConpherenceParticipantPanelExtension.php
+
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index c21e7b4cb5..6d58f86fec 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -397,6 +397,7 @@ phutil_register_library_map(array(
+     'ConpherenceParticipant' => 'applications/conpherence/storage/ConpherenceParticipant.php',
+     'ConpherenceParticipantController' => 'applications/conpherence/controller/ConpherenceParticipantController.php',
+     'ConpherenceParticipantCountQuery' => 'applications/conpherence/query/ConpherenceParticipantCountQuery.php',
++    'ConpherenceParticipantPanelExtension' => 'applications/conpherence/extensions/ConpherenceParticipantPanelExtension.php',
+     'ConpherenceParticipantQuery' => 'applications/conpherence/query/ConpherenceParticipantQuery.php',
+     'ConpherenceParticipantView' => 'applications/conpherence/view/ConpherenceParticipantView.php',
+     'ConpherenceQueryThreadConduitAPIMethod' => 'applications/conpherence/conduit/ConpherenceQueryThreadConduitAPIMethod.php',
+@@ -6317,6 +6318,7 @@ phutil_register_library_map(array(
+     'ConpherenceParticipant' => 'ConpherenceDAO',
+     'ConpherenceParticipantController' => 'ConpherenceController',
+     'ConpherenceParticipantCountQuery' => 'PhabricatorOffsetPagedQuery',
++    'ConpherenceParticipantPanelExtension' => 'Phobject',
+     'ConpherenceParticipantQuery' => 'PhabricatorOffsetPagedQuery',
+     'ConpherenceParticipantView' => 'AphrontView',
+     'ConpherenceQueryThreadConduitAPIMethod' => 'ConpherenceConduitAPIMethod',
+diff --git a/src/applications/conpherence/extensions/ConpherenceParticipantPanelExtension.php b/src/applications/conpherence/extensions/ConpherenceParticipantPanelExtension.php
+new file mode 100644
+index 0000000000..f74f5e29af
+--- /dev/null
++++ b/src/applications/conpherence/extensions/ConpherenceParticipantPanelExtension.php
+@@ -0,0 +1,88 @@
++<?php
++
++/**
++ * Adds a panel below the participant list of a room. Applications use it
++ * to show what belongs to a room without changing Conpherence: for
++ * example who is present in it right now.
++ *
++ * A panel is built for every viewer of the room, also on the updates the
++ * page loads while it is open, so it should be cheap. It returns null to
++ * show nothing.
++ */
++abstract class ConpherenceParticipantPanelExtension extends Phobject {
++
++  final public function getExtensionKey() {
++    return $this->getPhobjectClassConstant('PANELKEY');
++  }
++
++  /**
++   * Panels are shown in ascending order.
++   */
++  public function getPanelOrder() {
++    return 1000;
++  }
++
++  /**
++   * Whether the panel applies to this room at all (for example only to
++   * rooms an application is configured for).
++   */
++  public function isPanelEnabled(
++    PhabricatorUser $viewer,
++    ConpherenceThread $conpherence) {
++    return true;
++  }
++
++  /**
++   * @return wild|null The panel's content (rendered below a header with
++   *   @{method:getPanelTitle}), or null for no panel.
++   */
++  abstract public function buildPanel(
++    PhabricatorUser $viewer,
++    ConpherenceThread $conpherence);
++
++  abstract public function getPanelTitle(
++    PhabricatorUser $viewer,
++    ConpherenceThread $conpherence);
++
++  final public static function getAllExtensions() {
++    return id(new PhutilClassMapQuery())
++      ->setAncestorClass(__CLASS__)
++      ->setUniqueMethod('getExtensionKey')
++      ->setSortMethod('getPanelOrder')
++      ->execute();
++  }
++
++  /**
++   * The panels of all extensions for a room, in their order.
++   *
++   * @return list<wild>
++   */
++  final public static function renderPanels(
++    PhabricatorUser $viewer,
++    ConpherenceThread $conpherence) {
++    $panels = array();
++    foreach (self::getAllExtensions() as $extension) {
++      if (!$extension->isPanelEnabled($viewer, $conpherence)) {
++        continue;
++      }
++      $content = $extension->buildPanel($viewer, $conpherence);
++      if ($content === null) {
++        continue;
++      }
++      $header = id(new PHUIHeaderView())
++        ->setHeader($extension->getPanelTitle($viewer, $conpherence))
++        ->addClass('widgets-header');
++      $panels[] = phutil_tag(
++        'div',
++        array(
++          'class' => 'conpherence-participant-panel',
++        ),
++        array(
++          $header,
++          $content,
++        ));
++    }
++    return $panels;
++  }
++
++}
+diff --git a/src/applications/conpherence/view/ConpherenceParticipantView.php b/src/applications/conpherence/view/ConpherenceParticipantView.php
+index 42ed005c5a..ba68bcabb8 100644
+--- a/src/applications/conpherence/view/ConpherenceParticipantView.php
++++ b/src/applications/conpherence/view/ConpherenceParticipantView.php
+@@ -108,6 +108,9 @@ final class ConpherenceParticipantView extends AphrontView {
+       array(
+         $header,
+         $body,
++        ConpherenceParticipantPanelExtension::renderPanels(
++          $viewer,
++          $conpherence),
+       ));
+ 
+     return $content;
+-- 
+2.47.3
+
