@@ -853,3 +853,16 @@ events).
 
 Verification: on develop in a copy of the checkout, the edit type yields a
 valid date value with the same epoch, and a disabled one for null.
+
+### `051-calendar-remind-open-invitations.patch`
+
+Calendar reminders (15 minutes before an event starts) went only to
+invitees who accepted. An event someone else scheduled for a user, such as
+a follow-up an agent set up (T1670), produced no reminder until the user
+accepted it. Invitees who have not answered yet are reminded as well;
+declined and uninvited users still get nothing. New
+`PhabricatorCalendarEventInvitee::isInvited()`. Upstream candidate, maybe
+behind an option, since large events with many open invitations would now
+send more reminders.
+
+Verification: `php -l`; first reminders observed on develop.

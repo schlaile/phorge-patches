@@ -1,0 +1,52 @@
+From 2e1f7049fea82d54b8251d6671fa3636a53eac0d Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Thu, 17 Dec 2026 20:30:00 +0100
+Subject: [PATCH] Calendar: remind invitees who have not answered yet
+
+Event reminders went only to invitees who accepted. An event someone
+else scheduled for a user (for example, a follow-up an agent set up)
+never produced a reminder until the user accepted it. Remind invitees
+with status "invited" as well; declined and uninvited users still get
+nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../notifications/PhabricatorCalendarNotificationEngine.php | 6 +++++-
+ .../calendar/storage/PhabricatorCalendarEventInvitee.php    | 4 ++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/applications/calendar/notifications/PhabricatorCalendarNotificationEngine.php b/src/applications/calendar/notifications/PhabricatorCalendarNotificationEngine.php
+index 63a0fadd74..842716a3d0 100644
+--- a/src/applications/calendar/notifications/PhabricatorCalendarNotificationEngine.php
++++ b/src/applications/calendar/notifications/PhabricatorCalendarNotificationEngine.php
+@@ -95,7 +95,11 @@ final class PhabricatorCalendarNotificationEngine
+     foreach ($events as $key => $event) {
+       $notifiable_phids = array();
+       foreach ($event->getInvitees() as $invitee) {
+-        if (!$invitee->isAttending()) {
++        // Remind attendees and invitees who have not answered yet: an
++        // invitation nobody accepted (for example, a follow-up an agent
++        // scheduled for someone) should still produce a reminder. Declined
++        // and uninvited users are left alone.
++        if (!$invitee->isAttending() && !$invitee->isInvited()) {
+           continue;
+         }
+         $notifiable_phids[] = $invitee->getInviteePHID();
+diff --git a/src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php b/src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php
+index 61196b59e4..af6326f08f 100644
+--- a/src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php
++++ b/src/applications/calendar/storage/PhabricatorCalendarEventInvitee.php
+@@ -50,6 +50,10 @@ final class PhabricatorCalendarEventInvitee extends PhabricatorCalendarDAO
+     return ($this->getStatus() == self::STATUS_ATTENDING);
+   }
+ 
++  public function isInvited() {
++    return ($this->getStatus() == self::STATUS_INVITED);
++  }
++
+   public function isUninvited() {
+     if ($this->getStatus() == self::STATUS_UNINVITED) {
+       return true;
+-- 
+2.47.3
+
