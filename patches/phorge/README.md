@@ -866,3 +866,15 @@ behind an option, since large events with many open invitations would now
 send more reminders.
 
 Verification: `php -l`; first reminders observed on develop.
+
+### `052-editor-extension-setobject.patch`
+
+D27205 removed `PhabricatorEditorExtension::setObject()` and one of its two
+callers; `validateTransactionsWithExtensions()` still called it, so every
+editor extension that validates transactions fataled. Drop the leftover
+call (the object is passed to `validateTransactions()` anyway). Upstream
+bug, report/submit. Needed by the confidential task protection in
+phorge-agentthread (T1671).
+
+Verification: on develop in a copy, an extension's validation error
+reaches the editor (`PhabricatorApplicationTransactionValidationException`).

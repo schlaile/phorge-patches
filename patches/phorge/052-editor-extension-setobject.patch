@@ -1,0 +1,32 @@
+From d1141610ece49ec0687a58ee11f75fcc529980e8 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Thu, 17 Dec 2026 21:03:27 +0100
+Subject: [PATCH] Transactions: drop the leftover setObject() call on editor
+ extensions
+
+D27205 removed PhabricatorEditorExtension::setObject() and one caller,
+but validateTransactionsWithExtensions() still calls it, so any editor
+extension that validates transactions fatals ("Call to undefined method
+...::setObject()"). The object is passed to validateTransactions()
+anyway.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../editor/PhabricatorApplicationTransactionEditor.php           | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+index 4d7fd69bfb..3906529cf4 100644
+--- a/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
++++ b/src/applications/transactions/editor/PhabricatorApplicationTransactionEditor.php
+@@ -5888,7 +5888,6 @@ abstract class PhabricatorApplicationTransactionEditor
+     $extensions = $this->getEditorExtensions();
+     foreach ($extensions as $extension) {
+       $extension_errors = $extension
+-        ->setObject($object)
+         ->validateTransactions($object, $xactions);
+ 
+       assert_instances_of(
+-- 
+2.47.3
+
