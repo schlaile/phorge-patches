@@ -839,3 +839,17 @@ Verification: local testenv instance with phorge-agentthread 0.2.27, a
 room with three participants: no panel before any presence, the panel with
 sessions, thread and representative after pings, both in the view and over
 `/conpherence/participant/<id>/`.
+
+### 050-conduit-epoch-edit-fields.patch
+
+`calendar.event.edit` (and `countdown.edit`) fataled as soon as a date was
+set: `PhabricatorEpochEditField` takes an integer epoch over Conduit, but the
+Calendar and Countdown transactions expect an `AphrontFormDateControlValue`
+(`Call to a member function isValid() on int`). New
+`PhabricatorEpochEditType` wraps raw epochs (optional and disabled for null
+when the field allows null); web form values pass through unchanged.
+Upstream candidate. Found by AI Jane for T1670 (follow-ups as calendar
+events).
+
+Verification: on develop in a copy of the checkout, the edit type yields a
+valid date value with the same epoch, and a disabled one for null.

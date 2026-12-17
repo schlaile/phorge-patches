@@ -1,0 +1,126 @@
+From d779a51f16b38c61c050663565e83b4407996bf5 Mon Sep 17 00:00:00 2001
+From: Jean Claude <jean@schlaile.de>
+Date: Thu, 17 Dec 2026 20:19:44 +0100
+Subject: [PATCH] Conduit: accept epochs for date edit fields
+ (calendar.event.edit, countdown.edit)
+
+PhabricatorEpochEditField declares a Conduit parameter of type epoch, but
+the Calendar and Countdown transactions expect an AphrontFormDateControlValue
+as new value. Setting "start"/"end" via calendar.event.edit fataled with
+"Call to a member function isValid() on int".
+
+Add PhabricatorEpochEditType, which wraps raw epochs in an
+AphrontFormDateControlValue (optional and disabled for null when the field
+allows null). Web form values pass through unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/__phutil_library_map__.php                |  2 +
+ .../editfield/PhabricatorEpochEditField.php   |  6 ++
+ .../edittype/PhabricatorEpochEditType.php     | 57 +++++++++++++++++++
+ 3 files changed, 65 insertions(+)
+ create mode 100644 src/applications/transactions/edittype/PhabricatorEpochEditType.php
+
+diff --git a/src/__phutil_library_map__.php b/src/__phutil_library_map__.php
+index 6d58f86fec..9f311d23c2 100644
+--- a/src/__phutil_library_map__.php
++++ b/src/__phutil_library_map__.php
+@@ -3344,6 +3344,7 @@ phutil_register_library_map(array(
+     'PhabricatorEnv' => 'infrastructure/env/PhabricatorEnv.php',
+     'PhabricatorEnvTestCase' => 'infrastructure/env/__tests__/PhabricatorEnvTestCase.php',
+     'PhabricatorEpochEditField' => 'applications/transactions/editfield/PhabricatorEpochEditField.php',
++    'PhabricatorEpochEditType' => 'applications/transactions/edittype/PhabricatorEpochEditType.php',
+     'PhabricatorEpochExportField' => 'infrastructure/export/field/PhabricatorEpochExportField.php',
+     'PhabricatorEvent' => 'infrastructure/events/PhabricatorEvent.php',
+     'PhabricatorEventEngine' => 'infrastructure/events/PhabricatorEventEngine.php',
+@@ -9683,6 +9684,7 @@ phutil_register_library_map(array(
+     'PhabricatorEnv' => 'Phobject',
+     'PhabricatorEnvTestCase' => 'PhabricatorTestCase',
+     'PhabricatorEpochEditField' => 'PhabricatorEditField',
++    'PhabricatorEpochEditType' => 'PhabricatorEditType',
+     'PhabricatorEpochExportField' => 'PhabricatorExportField',
+     'PhabricatorEvent' => 'PhutilEvent',
+     'PhabricatorEventEngine' => 'Phobject',
+diff --git a/src/applications/transactions/editfield/PhabricatorEpochEditField.php b/src/applications/transactions/editfield/PhabricatorEpochEditField.php
+index b50f013177..9ebbfbb92e 100644
+--- a/src/applications/transactions/editfield/PhabricatorEpochEditField.php
++++ b/src/applications/transactions/editfield/PhabricatorEpochEditField.php
+@@ -36,6 +36,12 @@ final class PhabricatorEpochEditField
+       ->setAllowNull($this->getAllowNull());
+   }
+ 
++  protected function newEditType() {
++    return id(new PhabricatorEpochEditType())
++      ->setViewer($this->getViewer())
++      ->setAllowNull($this->getAllowNull());
++  }
++
+   protected function newConduitParameterType() {
+     return id(new ConduitEpochParameterType())
+       ->setAllowNull($this->getAllowNull());
+diff --git a/src/applications/transactions/edittype/PhabricatorEpochEditType.php b/src/applications/transactions/edittype/PhabricatorEpochEditType.php
+new file mode 100644
+index 0000000000..eff2a5729e
+--- /dev/null
++++ b/src/applications/transactions/edittype/PhabricatorEpochEditType.php
+@@ -0,0 +1,57 @@
++<?php
++
++/**
++ * Edit type for @{class:PhabricatorEpochEditField}.
++ *
++ * Transactions fed by this field expect an @{class:AphrontFormDateControlValue}
++ * as their new value. Web forms provide one, but Conduit provides an integer
++ * epoch, which previously fataled in transaction validation. Wrap raw epochs
++ * so both paths hand the same kind of value to the transaction.
++ */
++final class PhabricatorEpochEditType extends PhabricatorEditType {
++
++  private $viewer;
++  private $allowNull;
++
++  public function setViewer(?PhabricatorUser $viewer) {
++    $this->viewer = $viewer;
++    return $this;
++  }
++
++  public function getViewer() {
++    return $this->viewer;
++  }
++
++  public function setAllowNull($allow_null) {
++    $this->allowNull = $allow_null;
++    return $this;
++  }
++
++  public function getAllowNull() {
++    return $this->allowNull;
++  }
++
++  public function generateTransactions(
++    PhabricatorApplicationTransaction $template,
++    array $spec) {
++
++    $value = idx($spec, 'value');
++
++    if (!($value instanceof AphrontFormDateControlValue)) {
++      $value = AphrontFormDateControlValue::newFromEpoch(
++        $this->getViewer(),
++        $value);
++
++      if ($this->getAllowNull()) {
++        $value->setOptional(true);
++        $value->setEnabled(!$value->isEmpty());
++      }
++    }
++
++    $edit = $this->newTransaction($template)
++      ->setNewValue($value);
++
++    return array($edit);
++  }
++
++}
+-- 
+2.47.3
+
