@@ -840,7 +840,7 @@ room with three participants: no panel before any presence, the panel with
 sessions, thread and representative after pings, both in the view and over
 `/conpherence/participant/<id>/`.
 
-### 050-conduit-epoch-edit-fields.patch
+### `050-conduit-epoch-edit-fields.patch`
 
 `calendar.event.edit` (and `countdown.edit`) fataled as soon as a date was
 set: `PhabricatorEpochEditField` takes an integer epoch over Conduit, but the
